@@ -1,79 +1,48 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { SymbolView } from 'expo-symbols';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ScreenTitle } from '@/components/screen';
-import { Segmented } from '@/components/segmented';
-import { SettingsPanel } from '@/components/settings-panel';
-import { LoreScroll } from '@/components/world/lore-scroll';
-import { MemoryScroll } from '@/components/world/memory-scroll';
 import { haptics } from '@/haptics';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
-import { useTourScroller, useTourTarget } from '@/tutorial/tour';
+import { colors, fonts, spacing, windowStyle } from '@/theme/pixel';
 import { COMPANIONS, type CharacterId } from '@/story/companions';
 import { useGameStore } from '@/store';
 import { useWorldStore } from '@/world/store';
 import { showDialog } from '@/components/dialog';
 
-const TABS = [
-  { value: 'world', label: 'Other World' },
-  { value: 'settings', label: 'Settings' },
-] as const;
-type Tab = (typeof TABS)[number]['value'];
-
 /**
- * What the World tab opens on: an upright pause menu. The World tab jumps
- * back into the sideways game, keeps the story of the Kingdom, uncovered by
- * what people tell you, and can start it all again. The Settings tab holds
- * every setting in the app.
+ * The World's upright menu, over Home: jump back into the sideways game,
+ * start it all again, or close it and go back to the habits. The story so
+ * far and Settings live in Collection.
  */
-export function WorldHub({ onPlay }: { onPlay: () => void }) {
+export function WorldHub({ onPlay, onClose }: { onPlay: () => void; onClose: () => void }) {
   const position = useWorldStore((s) => s.position);
   const discovered = useWorldStore((s) => s.discovered);
-  const heard = useWorldStore((s) => s.heard);
-  const memories = useWorldStore((s) => s.memories);
   // First the Keeper asks who you look like (stepping outside asks it); then no Other World
   // until the first habit wakes that hero (an old save, with no `owned`, has everyone already).
   const origin = useGameStore((s) => s.player?.origin);
   const awake = useGameStore((s) => !s.player?.origin || s.owned === null || (s.owned[s.player.origin] ?? 0) > 0);
-  // `/world?tab=settings` opens straight on Settings (the Character tab links here).
-  const params = useLocalSearchParams<{ tab?: string }>();
-  const asked: Tab = params.tab === 'settings' ? 'settings' : 'world';
-  const [tab, setTab] = useState<Tab>(asked);
-  const [lastAsked, setLastAsked] = useState(asked);
-  // The Keeper's tour ends here, at the door out.
-  const scroller = useTourScroller();
-  const playRef = useTourTarget('step-outside', scroller);
-  const settingsRef = useTourTarget('regulator', scroller);
-  const { ref: scrollRef, onScroll } = scroller;
-  if (asked !== lastAsked) {
-    setLastAsked(asked);
-    setTab(asked);
-  }
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={32} contentContainerStyle={styles.content}>
-        <ScreenTitle title="Other World" />
-        {/* The Keeper's tour points here for Settings and the Dopamine Regulator inside it. */}
-        <View ref={settingsRef} collapsable={false}>
-          <Segmented options={TABS} value={tab} onChange={setTab} color={colors.accent} />
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.titleRow}>
+          <Text style={styles.title} accessibilityRole="header">
+            Other World
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back to habits"
+            hitSlop={12}
+            onPress={() => {
+              haptics.tap();
+              onClose();
+            }}
+            style={({ pressed }) => [styles.close, pressed && { opacity: 0.6 }]}>
+            <SymbolView name="xmark" tintColor={colors.text} size={16} weight="bold" />
+          </Pressable>
         </View>
-
-        {tab === 'settings' ? (
-          <SettingsPanel />
-        ) : (
-          <>
-            <View ref={playRef} collapsable={false}>
-              {awake || !origin ? <Play started={position !== null} onPlay={onPlay} /> : <Asleep id={origin} />}
-            </View>
-
-            <LoreScroll heard={heard} />
-            <MemoryScroll seen={memories} />
-            <Restart started={position !== null || discovered.length > 0} />
-          </>
-        )}
+        {awake || !origin ? <Play started={position !== null} onPlay={onPlay} /> : <Asleep id={origin} />}
+        <Restart started={position !== null || discovered.length > 0} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -142,6 +111,17 @@ function Restart({ started }: { started: boolean }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 120 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
+  title: { flex: 1, color: colors.text, fontSize: 36, fontFamily: fonts.bold },
+  close: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: colors.frame,
+    backgroundColor: colors.card,
+  },
   play: {
     borderWidth: 3,
     borderColor: colors.frame,

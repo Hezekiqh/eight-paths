@@ -5,6 +5,7 @@
   "dependencies": {
     "@expo-google-fonts/dotgothic16": "^0.4.1",
     "@expo-google-fonts/im-fell-english": "^0.4.0",
+    "@expo-google-fonts/inter": "^0.4.2",
     "@expo-google-fonts/jersey-10": "^0.4.1",
     "@expo-google-fonts/medievalsharp": "^0.4.1",
     "@expo/ui": "~57.0.20",

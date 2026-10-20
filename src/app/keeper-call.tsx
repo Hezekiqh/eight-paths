@@ -7,7 +7,7 @@ import { close } from '@/components/modal-header';
 import { haptics } from '@/haptics';
 import { allowQuietReminders, ensureReminderPermission } from '@/notifications';
 import { KEEPER_ASK_CARDS, type KeeperAsk } from '@/notifications/ask-rules';
-import { fonts, spacing } from '@/theme';
+import { fonts, fs, ls, spacing } from '@/theme';
 
 const isAsk = (value: unknown): value is KeeperAsk => typeof value === 'string' && value in KEEPER_ASK_CARDS;
 
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     gap: 4,
   },
-  speaker: { color: '#FFD27A', fontFamily: fonts.bold, fontSize: 18, letterSpacing: 2 },
+  speaker: { color: '#FFD27A', fontFamily: fonts.bold, fontSize: fs(18), letterSpacing: ls(2) },
   line: { color: '#FFFFFF', fontFamily: fonts.dialogue, fontSize: 18, lineHeight: 28 },
   choices: { marginTop: spacing.md, gap: spacing.md },
   choice: { color: '#B8B4CC', fontFamily: fonts.dialogue, fontSize: 18, lineHeight: 26 },

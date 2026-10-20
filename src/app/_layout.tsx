@@ -1,5 +1,6 @@
 import { DotGothic16_400Regular } from '@expo-google-fonts/dotgothic16';
 import { IMFellEnglish_400Regular, IMFellEnglish_400Regular_Italic } from '@expo-google-fonts/im-fell-english';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { Jersey10_400Regular, useFonts } from '@expo-google-fonts/jersey-10';
 import { MedievalSharp_400Regular } from '@expo-google-fonts/medievalsharp';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
@@ -55,6 +56,10 @@ export default function RootLayout() {
     IMFellEnglish_400Regular,
     IMFellEnglish_400Regular_Italic,
     MedievalSharp_400Regular,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
   });
   const introHydrated = useIntroHydrated();
   const ready = hydrated && introHydrated && (fontsLoaded || fontError !== null);
@@ -101,12 +106,15 @@ export default function RootLayout() {
             <Stack.Screen name="all-quests" options={{ presentation: 'modal' }} />
             <Stack.Screen name="reorder-quests" options={{ presentation: 'modal' }} />
             <Stack.Screen name="change-class" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="character-creator" options={{ presentation: 'modal' }} />
             <Stack.Screen name="goal-editor" options={{ presentation: 'modal' }} />
+            {/* The game, opened from Home's hero card, full screen (a plain card keeps the notch's safe area);
+                swiping back would fight the joystick. */}
+            <Stack.Screen name="world" options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="quest-board" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
             <Stack.Screen name="social" options={{ presentation: 'modal' }} />
             <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
             <Stack.Screen name="drop-odds" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
             <Stack.Screen name="keeper-stats" options={{ presentation: 'modal' }} />
             <Stack.Screen
               name="keeper-call"

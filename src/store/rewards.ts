@@ -3,7 +3,6 @@ import {
   BOOST_MULTIPLIER,
   CLASSES,
   DIMENSIONS,
-  MAX_REST_TOKENS,
   seededRoll,
   xpByDimension,
   type Dimension,
@@ -46,16 +45,9 @@ function xpReward(data: GameData, id: string, dimension: Dimension, today: strin
   };
 }
 
+/** Once a rest token; with rest tokens retired, bonus XP for your class's Path. */
 function graceReward(data: GameData, id: string, today: string): RewardResult {
-  const player = data.player!;
-  if (player.restTokens >= MAX_REST_TOKENS) {
-    return xpReward(data, id, player.classDimension, today, 'Your grace days are full, so you get bonus ');
-  }
-  return {
-    changes: { player: { ...player, restTokens: player.restTokens + 1 } },
-    title: 'Grace Day',
-    detail: '+1 rest token. It saves one missed habit\'s streak.',
-  };
+  return xpReward(data, id, data.player!.classDimension, today);
 }
 
 /**

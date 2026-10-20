@@ -6,65 +6,60 @@ import { haptics } from '@/haptics';
 import { monthOf, shiftMonth } from '@/game';
 import { useCalendar } from '@/store/hooks';
 import type { CalendarDay } from '@/store/selectors';
-import { colors, fonts, radius, spacing, windowStyle } from '@/theme';
+import { caps, colors, fonts, fs, ls, radius, spacing, windowStyle } from '@/theme';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-/** How brightly a day glows: dark when nothing was done, full colour at 4+. */
-function glow(count: number): number {
-  if (count === 0) return 0;
-  if (count === 1) return 0.35;
-  if (count <= 3) return 0.65;
-  return 1;
+/** Red under half done, green from half up: dark red at 0%, dark green at 100%. */
+const RED = { light: [244, 178, 172], dark: [127, 23, 23] };
+const GREEN = { light: [178, 226, 184], dark: [22, 101, 52] };
+
+const mix = (from: number[], to: number[], t: number) =>
+  `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * t)).join(', ')})`;
+
+/** A day's colour from its completion rate; null (nothing due) stays plain. */
+export function dayColor(rate: number | null): string | null {
+  if (rate === null) return null;
+  return rate < 0.5 ? mix(RED.light, RED.dark, (0.5 - rate) / 0.5) : mix(GREEN.light, GREEN.dark, (rate - 0.5) / 0.5);
 }
 
-/** Two hex digits of alpha for `opacity`, appended to a #RRGGBB colour. */
-const alpha = (opacity: number) =>
-  Math.round(opacity * 255)
-    .toString(16)
-    .padStart(2, '0');
+/** White numbers on the darker half of each scale. */
+const isDark = (rate: number) => rate < 0.25 || rate > 0.75;
 
-function Day({ day, today, color }: { day: CalendarDay; today: string; color: string }) {
-  const strength = day.outside ? 0 : glow(day.count);
-  const bright = strength >= 0.65;
+function Day({ day, today }: { day: CalendarDay; today: string }) {
+  const fill = day.outside ? null : dayColor(day.rate);
+  const dark = fill !== null && isDark(day.rate!);
   const label = day.outside
     ? `${day.date}`
-    : `${day.date}: ${day.count === 0 ? 'nothing done' : `${day.count} done`}${day.rest ? ', rest day' : ''}`;
+    : `${day.date}: ${day.rate === null ? 'nothing due' : `${Math.round(day.rate * 100)}% done`}`;
   return (
     <View
       accessible
       accessibilityLabel={label}
       style={[
         styles.day,
-        { backgroundColor: strength ? `${color}${alpha(strength)}` : day.outside ? 'transparent' : colors.cardRaised },
+        { backgroundColor: fill ?? (day.outside ? 'transparent' : colors.cardRaised) },
         day.date === today && styles.today,
       ]}>
       <Text
         style={[
           styles.dayNumber,
           day.outside && styles.dayOutside,
-          bright && { color: colors.background },
-          day.date === today && !bright && { color: colors.text },
+          fill !== null && { color: dark ? '#FFFFFF' : '#1C1C1E' },
         ]}>
         {day.day}
       </Text>
-      {day.rest && (
-        <SymbolView
-          name="moon.stars.fill"
-          tintColor={bright ? colors.background : color}
-          size={10}
-          style={styles.restMark}
-        />
-      )}
     </View>
   );
 }
 
 /**
- * A month of play as a calendar. Each day glows brighter the more quests were
- * done; days before the journey began or still to come stay dimmed.
+ * A month of habits as a calendar: each day red or green by how much of what
+ * was due got done (dark red at 0%, dark green at 100%, green from half up).
+ * Days with nothing due stay plain; days before the journey or still to come
+ * are dimmed.
  */
-export function ActivityCalendar({ today, color }: { today: string; color: string }) {
+export function ActivityCalendar({ today }: { today: string }) {
   const [month, setMonth] = useState(monthOf(today));
   const calendar = useCalendar(month, today);
   const canBack = month > calendar.firstMonth;
@@ -87,7 +82,7 @@ export function ActivityCalendar({ today, color }: { today: string; color: strin
           hitSlop={12}>
           <SymbolView name="chevron.left" tintColor={canBack ? colors.accent : colors.border} size={18} weight="bold" />
         </Pressable>
-        <Text style={styles.title}>{calendar.title.toUpperCase()}</Text>
+        <Text style={styles.title}>{caps(calendar.title)}</Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Next month"
@@ -111,7 +106,7 @@ export function ActivityCalendar({ today, color }: { today: string; color: strin
           {week.map((day, d) =>
             day ? (
               <View key={day.date} style={styles.slot}>
-                <Day day={day} today={today} color={color} />
+                <Day day={day} today={today} />
               </View>
             ) : (
               <View key={`pad-${d}`} style={styles.slot} />
@@ -120,26 +115,12 @@ export function ActivityCalendar({ today, color }: { today: string; color: strin
         </View>
       ))}
 
-      <Text style={styles.summary}>
-        {calendar.possible === 0
-          ? 'Your journey had not started yet.'
-          : `Showed up ${calendar.shownUp} of ${calendar.possible} ${calendar.possible === 1 ? 'day' : 'days'}`}
-      </Text>
-
       <View style={styles.legend}>
-        <Text style={styles.legendText}>Less</Text>
-        {[0, 1, 2, 4].map((count) => (
-          <View
-            key={count}
-            style={[
-              styles.legendCell,
-              { backgroundColor: count ? `${color}${alpha(glow(count))}` : colors.cardRaised },
-            ]}
-          />
+        <Text style={styles.legendText}>0%</Text>
+        {[0, 0.25, 0.49, 0.5, 0.75, 1].map((rate) => (
+          <View key={rate} style={[styles.legendCell, { backgroundColor: dayColor(rate)! }]} />
         ))}
-        <Text style={styles.legendText}>More</Text>
-        <SymbolView name="moon.stars.fill" tintColor={color} size={12} style={styles.legendRest} />
-        <Text style={styles.legendText}>Rest day</Text>
+        <Text style={styles.legendText}>100%</Text>
       </View>
     </View>
   );
@@ -154,18 +135,15 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.xs,
   },
-  title: { color: colors.text, fontFamily: fonts.bold, fontSize: 22, letterSpacing: 1 },
+  title: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(22), letterSpacing: ls(1) },
   row: { flexDirection: 'row' },
   slot: { flex: 1, aspectRatio: 1, padding: 2 },
-  weekday: { flex: 1, textAlign: 'center', color: colors.textMuted, fontFamily: fonts.bold, fontSize: 15 },
+  weekday: { flex: 1, textAlign: 'center', color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(15) },
   day: { flex: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  today: { borderWidth: 2, borderColor: colors.frame },
-  dayNumber: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 18, fontVariant: ['tabular-nums'] },
+  today: { borderWidth: 2, borderColor: colors.text },
+  dayNumber: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(18), fontVariant: ['tabular-nums'] },
   dayOutside: { color: colors.border },
-  restMark: { position: 'absolute', top: 2, right: 2 },
-  summary: { color: colors.text, fontFamily: fonts.regular, fontSize: 14, textAlign: 'center', marginTop: spacing.sm },
-  legend: { flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center', marginTop: spacing.xs },
+  legend: { flexDirection: 'row', alignItems: 'center', gap: 4, justifyContent: 'center', marginTop: spacing.sm },
   legendText: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
   legendCell: { width: 12, height: 12, borderRadius: 2 },
-  legendRest: { marginLeft: spacing.sm },
 });

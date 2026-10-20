@@ -16,9 +16,9 @@ import Animated, {
 import { COCOON_ART, COCOON_STAGES, DESCENT_ART, INTRO_SCENES, REALM_ART } from '@/art/realms';
 import { CocoonEye } from '@/components/cocoon-eye';
 import { TypewriterText } from '@/components/typewriter-text';
-import { playSound, useMusic } from '@/audio';
+import { playSound } from '@/audio';
 import { haptics } from '@/haptics';
-import { fonts } from '@/theme';
+import { fonts, fs, ls } from '@/theme';
 
 // The story so far, told by the Keeper to the player as they wake: Undertale-
 // style panels, a picture that drifts slowly, the Keeper's line typed into a
@@ -85,7 +85,6 @@ const heartbeat = () => {
  */
 export function Intro({ onDone }: { onDone: () => void }) {
   const reduceMotion = useReducedMotion();
-  useMusic('intro');
   const { width: W, height: H } = useWindowDimensions();
   const [index, setIndex] = useState(0);
   const [cut, setCut] = useState(false);
@@ -328,10 +327,10 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     gap: 4,
   },
-  speaker: { color: '#FFD27A', fontFamily: fonts.bold, fontSize: 18, letterSpacing: 2 },
+  speaker: { color: '#FFD27A', fontFamily: fonts.bold, fontSize: fs(18), letterSpacing: ls(2) },
   line: { color: '#FFFFFF', fontFamily: fonts.dialogue, fontSize: 18, lineHeight: 28 },
   titleWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  title: { color: '#FFD27A', fontFamily: fonts.bold, fontSize: 64, letterSpacing: 4, textAlign: 'center' },
+  title: { color: '#FFD27A', fontFamily: fonts.bold, fontSize: fs(64), letterSpacing: ls(4), textAlign: 'center' },
   skipButton: { position: 'absolute', bottom: 28, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8 },
   skip: { color: '#5A5670', fontFamily: fonts.regular, fontSize: 14, letterSpacing: 1 },
 });

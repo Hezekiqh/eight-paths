@@ -20,7 +20,7 @@ import { usePremium } from '@/premium/store';
 import { useSocial } from '@/social/store';
 import { founderLabel } from '@/social/username';
 import { useClassInfo } from '@/store/hooks';
-import { colors, fonts, radius, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, radius, spacing, windowStyle } from '@/theme';
 import { showDialog } from '@/components/dialog';
 
 const dollars = (n: number) => `$${n.toFixed(2)}`;
@@ -245,14 +245,14 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', justifyContent: 'flex-end', padding: spacing.lg },
   later: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 17 },
   content: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl, gap: spacing.lg },
-  kicker: { fontFamily: fonts.bold, fontSize: 20, letterSpacing: 1 },
-  title: { color: colors.text, fontFamily: fonts.bold, fontSize: 38, lineHeight: 40 },
+  kicker: { fontFamily: fonts.bold, fontSize: fs(20), letterSpacing: ls(1) },
+  title: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(38), lineHeight: 40 },
   body: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
   founder: { ...windowStyle, padding: spacing.lg, gap: spacing.sm },
-  founderLabel: { fontFamily: fonts.bold, fontSize: 18, letterSpacing: 1 },
-  founderPrice: { color: colors.text, fontFamily: fonts.bold, fontSize: 34 },
+  founderLabel: { fontFamily: fonts.bold, fontSize: fs(18), letterSpacing: ls(1) },
+  founderPrice: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(34) },
   letter: { ...windowStyle, padding: spacing.lg, gap: spacing.sm, borderLeftWidth: 6 },
-  letterHead: { fontFamily: fonts.bold, fontSize: 17, letterSpacing: 1 },
+  letterHead: { fontFamily: fonts.bold, fontSize: fs(17), letterSpacing: ls(1) },
   letterBody: { color: colors.text, fontFamily: fonts.ancient, fontSize: 17, lineHeight: 24 },
   signature: { color: colors.textMuted, fontFamily: fonts.ancientItalic, fontSize: 17, textAlign: 'right' },
   table: { ...windowStyle, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
@@ -269,20 +269,20 @@ const styles = StyleSheet.create({
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 10, height: 10, borderRadius: 5 },
   flex: { flex: 1 },
-  planLabel: { color: colors.text, fontFamily: fonts.bold, fontSize: 20 },
+  planLabel: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(20) },
   planSub: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14 },
   badge: { borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 2 },
-  badgeText: { color: colors.background, fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1 },
+  badgeText: { color: colors.background, fontFamily: fonts.bold, fontSize: fs(13), letterSpacing: ls(1) },
   row: { flexDirection: 'row', gap: spacing.sm, paddingVertical: spacing.sm },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   more: { paddingVertical: spacing.sm, alignItems: 'center' },
-  moreText: { fontFamily: fonts.bold, fontSize: 17, letterSpacing: 0.5 },
+  moreText: { fontFamily: fonts.bold, fontSize: fs(17), letterSpacing: ls(0.5) },
   cell: { flex: 1, fontFamily: fonts.regular, fontSize: 13, lineHeight: 17 },
-  head: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 16 },
+  head: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(16) },
   perk: { color: colors.text, fontWeight: '600' },
   free: { color: colors.textMuted },
   premium: { color: colors.text },
-  have: { fontFamily: fonts.bold, fontSize: 24, textAlign: 'center' },
+  have: { fontFamily: fonts.bold, fontSize: fs(24), textAlign: 'center' },
   fine: { color: colors.textFaint, fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, textAlign: 'center' },
   links: {
     flexDirection: 'row',

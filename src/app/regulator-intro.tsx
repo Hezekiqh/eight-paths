@@ -24,7 +24,7 @@ import { haptics } from '@/haptics';
 import { MODE_HINTS } from '@/regulator/modes';
 import { allStimuli, useRegulator } from '@/regulator/store';
 import { usePlayer, useToday } from '@/store/hooks';
-import { FRAME, colors, fonts, radius, spacing, windowStyle } from '@/theme';
+import { FRAME, colors, fonts, fs, ls, radius, spacing, windowStyle } from '@/theme';
 
 type Step = 'keeper' | 'ranking' | 'select' | 'confirm' | 'summary' | 'mode';
 
@@ -464,21 +464,21 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md },
   footer: { padding: spacing.lg },
   footerStack: { gap: spacing.md },
-  heading: { color: colors.text, fontFamily: fonts.bold, fontSize: 32 },
+  heading: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(32) },
   subheading: {
     color: colors.textMuted,
     fontFamily: fonts.bold,
-    fontSize: 16,
-    letterSpacing: 1.2,
+    fontSize: fs(16),
+    letterSpacing: ls(1.2),
     marginTop: spacing.sm,
   },
   hint: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
-  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 14, letterSpacing: 1 },
+  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(14), letterSpacing: ls(1) },
   keeperWrap: { flex: 1, justifyContent: 'space-between', padding: spacing.lg },
   scene: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
-  sceneTitle: { color: REGULATOR_COLOR, fontFamily: fonts.bold, fontSize: 24, letterSpacing: 2 },
+  sceneTitle: { color: REGULATOR_COLOR, fontFamily: fonts.bold, fontSize: fs(24), letterSpacing: ls(2) },
   sceneBar: { alignSelf: 'stretch', gap: spacing.xs, paddingHorizontal: spacing.lg },
-  sceneCaption: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 14, textAlign: 'center' },
+  sceneCaption: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(14), textAlign: 'center' },
   dialogue: {
     borderWidth: 3,
     borderColor: '#FFFFFF',
@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     gap: 6,
   },
-  speaker: { color: '#FFD27A', fontFamily: fonts.bold, fontSize: 18, letterSpacing: 2 },
+  speaker: { color: '#FFD27A', fontFamily: fonts.bold, fontSize: fs(18), letterSpacing: ls(2) },
   line: { color: '#FFFFFF', fontFamily: fonts.dialogue, fontSize: 16, lineHeight: 26 },
   more: { color: '#8A86A0', fontFamily: fonts.regular, fontSize: 12, textAlign: 'right' },
   hidden: { opacity: 0 },
@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   chipDashed: { borderStyle: 'dashed', borderColor: REGULATOR_COLOR },
-  chipText: { color: colors.text, fontFamily: fonts.bold, fontSize: 18 },
+  chipText: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(18) },
   addCard: { ...windowStyle, padding: spacing.lg, gap: spacing.sm },
   input: {
     color: colors.text,
@@ -522,7 +522,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardRaised,
     borderRadius: 2,
   },
-  scaleText: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 16 },
+  scaleText: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(16) },
   addButtons: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.xs },
   list: { ...windowStyle, paddingVertical: spacing.sm },
   rankRow: {
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
     width: 22,
     color: REGULATOR_COLOR,
     fontFamily: fonts.bold,
-    fontSize: 20,
+    fontSize: fs(20),
     fontVariant: ['tabular-nums'],
   },
   rankText: { flex: 1, gap: 4 },
@@ -544,10 +544,10 @@ const styles = StyleSheet.create({
   strengthCell: { flex: 1, maxWidth: 14, height: 6, backgroundColor: colors.cardRaised },
   listRow: { flexDirection: 'row', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   listName: { flex: 1, color: colors.text, fontFamily: fonts.regular, fontSize: 17 },
-  listCost: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 18, fontVariant: ['tabular-nums'] },
+  listCost: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(18), fontVariant: ['tabular-nums'] },
   noteCard: { ...windowStyle, padding: spacing.lg, gap: spacing.xs },
   noteTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  noteName: { flex: 1, color: colors.text, fontFamily: fonts.bold, fontSize: 22 },
+  noteName: { flex: 1, color: colors.text, fontFamily: fonts.bold, fontSize: fs(22) },
   caret: { color: colors.textMuted, fontSize: 13 },
   noteShort: { color: colors.text, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
   noteMore: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, marginTop: spacing.xs },

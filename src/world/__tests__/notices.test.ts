@@ -48,7 +48,7 @@ describe('notices', () => {
 
   it('says what a locked door needs, in habits', () => {
     const n = describeNotice(exitNotice('city-north'), ctx())!;
-    expect(n.hint).toMatch(/Needs Overall Lv 10; you're Lv 5\. Finish about \d+ more habits\. Any habit counts\./);
+    expect(n.hint).toBe('Needs 3 Paths at Lv 7; you have 0 of 3. Finish about 9 more habits, on the Paths closest to it.');
   });
 
   it("explains a lost boss fight by its tell and the walking character's level", () => {

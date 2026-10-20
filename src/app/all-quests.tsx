@@ -9,7 +9,7 @@ import { useGameStore } from '@/store';
 import { useAllQuestGroups, useClassInfo, useToday } from '@/store/hooks';
 import type { QuestView } from '@/store/selectors';
 import { haptics } from '@/haptics';
-import { colors, fonts, radius, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, radius, spacing, windowStyle } from '@/theme';
 
 function QuestRow({ view }: { view: QuestView }) {
   const archiveQuest = useGameStore((s) => s.archiveQuest);
@@ -110,10 +110,10 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   body: { flex: 1, gap: 2 },
-  title: { color: colors.text, fontSize: 22, fontFamily: fonts.semibold },
+  title: { color: colors.text, fontSize: fs(22), fontFamily: fonts.semibold },
   meta: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  streakText: { color: colors.textFaint, fontSize: 20, fontFamily: fonts.bold, fontVariant: ['tabular-nums'] },
+  streakText: { color: colors.textFaint, fontSize: fs(20), fontFamily: fonts.bold, fontVariant: ['tabular-nums'] },
   archive: { width: 96, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  archiveText: { color: colors.text, fontSize: 17, fontFamily: fonts.bold },
+  archiveText: { color: colors.text, fontSize: fs(17), fontFamily: fonts.bold },
 });

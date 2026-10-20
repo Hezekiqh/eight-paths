@@ -21,7 +21,7 @@ import { usePremium } from '@/premium/store';
 import { COMPANIONS, DEFAULT_PARTY, ROSTER } from '@/story/companions';
 import { useGameStore } from '@/store';
 import { useSession } from '@/store/session';
-import { fonts } from '@/theme';
+import { fonts, fs, ls } from '@/theme';
 import { ARROW_H, EDGE, TOUR_STEPS, placeTour, type Rect } from '@/tutorial/steps';
 import { awaitTarget, useTour } from '@/tutorial/tour';
 
@@ -311,12 +311,12 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     gap: 4,
   },
-  speaker: { color: '#FFD27A', fontFamily: fonts.bold, fontSize: 18, letterSpacing: 2 },
+  speaker: { color: '#FFD27A', fontFamily: fonts.bold, fontSize: fs(18), letterSpacing: ls(2) },
   line: { color: WHITE, fontFamily: fonts.dialogue, fontSize: 16, lineHeight: 26 },
   more: { color: '#8A86A0', fontFamily: fonts.regular, fontSize: 12 },
   hidden: { opacity: 0 },
   words: { gap: 4 },
   footer: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
-  skip: { color: '#8A86A0', fontFamily: fonts.bold, fontSize: 16, letterSpacing: 1 },
+  skip: { color: '#8A86A0', fontFamily: fonts.bold, fontSize: fs(16), letterSpacing: ls(1) },
 });

@@ -11,7 +11,7 @@ import { pullTrades } from '@/social/sync';
 import { OFFER_DAYS, countCopies, covers, describeSide, giveable, type TradeOffer } from '@/social/trade';
 import { useGameStore } from '@/store';
 import { isCharacterId, type CharacterId } from '@/story/companions';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, spacing, windowStyle } from '@/theme';
 import { worldHero } from '@/world/hero';
 import { useWorldStore } from '@/world/store';
 import { showDialog } from '@/components/dialog';
@@ -186,16 +186,16 @@ export function TradeHistory() {
 const styles = StyleSheet.create({
   history: { ...windowStyle },
   past: { padding: spacing.md, gap: 2, borderBottomWidth: 1, borderBottomColor: colors.border },
-  section: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 16, letterSpacing: 1.5, marginTop: spacing.lg },
+  section: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(16), letterSpacing: ls(1.5), marginTop: spacing.lg },
   card: { ...windowStyle, padding: spacing.md, gap: spacing.md },
-  title: { color: colors.text, fontFamily: fonts.bold, fontSize: 18 },
+  title: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(18) },
   meta: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14 },
   sides: { flexDirection: 'row', gap: spacing.md },
   side: { flex: 1, gap: spacing.xs },
-  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1 },
+  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(13), letterSpacing: ls(1) },
   heroes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, minHeight: 48, alignItems: 'flex-end' },
   hero: { alignItems: 'center' },
-  count: { color: colors.text, fontFamily: fonts.bold, fontSize: 12 },
+  count: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(12) },
   names: { color: colors.text, fontFamily: fonts.regular, fontSize: 14, lineHeight: 19 },
   actions: { flexDirection: 'row', gap: spacing.sm },
 });

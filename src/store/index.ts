@@ -19,9 +19,6 @@ import {
   completionFor,
   questsForDay,
   xpByDimension,
-  FIRST_CLIMB_LEVEL,
-  overallLevelFromXp,
-  totalXp,
   addDays,
   dailyObjectives,
   earnedToday,
@@ -120,8 +117,6 @@ export type ToggleOutcome =
       characterLeveledUp: boolean;
       /** Who levelled up and the level they reached, for the level-up moment. */
       characterLevelUp: { characterId: CharacterId; level: number } | null;
-      /** The overall level just reached, if this task crossed one. */
-      overallLevelUp: number | null;
     }
   | { kind: 'undone' }
   | { kind: 'ignored' };
@@ -280,17 +275,6 @@ function refundBoost(boosts: Boost[], dimension: Dimension, today: string): Boos
 
 const BACKUP_APP = 'eight-paths';
 
-/** Every tenth overall level is a milestone; level 100 ends the first climb. */
-function describeLevelMilestone(level: number | null): Milestone | null {
-  if (level === null || level % 10 !== 0) return null;
-  if (level === FIRST_CLIMB_LEVEL) {
-    return { title: 'Level 100', detail: 'The first climb is done. From here, every level asks a little more.' };
-  }
-  return level < FIRST_CLIMB_LEVEL
-    ? { title: `Level ${level}`, detail: `${FIRST_CLIMB_LEVEL - level} levels to go to 100.` }
-    : { title: `Level ${level}`, detail: 'Still climbing. Every one of these was earned.' };
-}
-
 function describeMilestone(
   data: Pick<GameData, 'completions' | 'restDays'>,
   after: Completion[],
@@ -402,9 +386,6 @@ export const useGameStore = create<GameState>()(
             ? { boosts: boosts.map((b) => (b === drop ? { ...b, left: b.left - 1 } : b)).filter((b) => b.left > 0) }
             : {}),
         });
-        const xpBeforeAll = totalXp([...completions, ...xpGrants]);
-        const levelAfter = overallLevelFromXp(xpBeforeAll + completion.xp).level;
-        const overallLevelUp = levelAfter > overallLevelFromXp(xpBeforeAll).level ? levelAfter : null;
         const characterXp = [...completions, ...xpGrants]
           .filter((c) => (c.characterId ?? DEFAULT_PARTY[c.dimension]) === completion.characterId)
           .reduce((sum, c) => sum + c.xp, 0);
@@ -418,10 +399,7 @@ export const useGameStore = create<GameState>()(
           completionId: completion.id,
           dimension: quest.dimension,
           gain: describeXpGain(xpBefore, completion.xp),
-          overallLevelUp,
-          milestone:
-            describeLevelMilestone(overallLevelUp) ??
-            describeMilestone({ completions, restDays }, result.completions, player.onboardedAt, today),
+          milestone: describeMilestone({ completions, restDays }, result.completions, player.onboardedAt, today),
         };
       },
 

@@ -15,7 +15,7 @@ import { CharacterPortrait } from '@/components/character-portrait';
 import { CLASSES, TUTORIAL_QUEST_ID, type Dimension } from '@/game';
 import { useGameStore } from '@/store';
 import { COMPANIONS, DEFAULT_PARTY } from '@/story/companions';
-import { colors, fonts, spacing } from '@/theme';
+import { caps, colors, fonts, fs, ls, spacing } from '@/theme';
 
 /** One row's height. */
 export const ROW = 35;
@@ -102,7 +102,7 @@ export function LeaderboardPage({ width, height }: Props) {
 
   return (
     <View style={{ width, height }}>
-      <Text style={styles.title}>HABIT RANKING · ALL TIME</Text>
+      <Text style={styles.title}>{caps('Habit ranking · All time')}</Text>
       <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
         {rows.length === 0 && <Text style={styles.empty}>Add a few quests and your habits line up here.</Text>}
         {rows.map((r, i) => {
@@ -139,8 +139,8 @@ const styles = StyleSheet.create({
   title: {
     color: colors.textMuted,
     fontFamily: fonts.bold,
-    fontSize: 16,
-    letterSpacing: 1.2,
+    fontSize: fs(16),
+    letterSpacing: ls(1.2),
     marginBottom: spacing.xs,
     textAlign: 'center',
   },
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   habit: { color: colors.text, fontFamily: fonts.regular, fontSize: 13 },
   barLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   bar: { height: 10, minWidth: 4, borderRadius: 1 },
-  count: { color: colors.text, fontFamily: fonts.bold, fontSize: 16, fontVariant: ['tabular-nums'] },
+  count: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(16), fontVariant: ['tabular-nums'] },
   hero: { width: 24, height: ROW - 2, alignItems: 'center', justifyContent: 'flex-end' },
   crown: { position: 'absolute', top: -8, color: '#FFC940', fontSize: 12, zIndex: 1 },
   sweat: { position: 'absolute', top: 6, right: 0, width: 3, height: 4, backgroundColor: '#7AB0E0', zIndex: 1 },
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     color: colors.textMuted,
     fontFamily: fonts.bold,
-    fontSize: 20,
+    fontSize: fs(20),
     fontVariant: ['tabular-nums'],
   },
 });

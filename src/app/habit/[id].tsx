@@ -18,7 +18,7 @@ import {
 import { haptics } from '@/haptics';
 import { useGameStore } from '@/store';
 import { useHabitStats, useToday } from '@/store/hooks';
-import { colors, fonts, radius, spacing } from '@/theme';
+import { colors, fonts, fs, ls, radius, spacing } from '@/theme';
 import { showDialog } from '@/components/dialog';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -38,7 +38,7 @@ function describe(day: HabitDay): string {
     case 'open':
       return 'Due today. Not done yet.';
     case 'excused':
-      return 'Skipped, or saved by a rest token. Your streak carries on.';
+      return 'Skipped. Your streak carries on.';
     default:
       return 'Not scheduled.';
   }
@@ -225,7 +225,7 @@ export default function HabitSheet() {
           <View style={[styles.key, { borderColor: colors.danger, borderWidth: 1.5 }]} />
           <Text style={styles.legendText}>Missed {stats.month.misses}</Text>
           <View style={[styles.key, { backgroundColor: colors.cardRaised }]} />
-          <Text style={styles.legendText}>Skipped or rest token</Text>
+          <Text style={styles.legendText}>Skipped</Text>
         </View>
       </View>
 
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.cardRaised,
   },
-  title: { color: colors.text, fontFamily: fonts.bold, fontSize: 22 },
+  title: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(22) },
   sub: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: {
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   tileLabel: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11, letterSpacing: 1 },
-  tileValue: { fontFamily: fonts.bold, fontSize: 22 },
+  tileValue: { fontFamily: fonts.bold, fontSize: fs(22) },
   tileSub: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12 },
   calendar: { gap: spacing.xs },
   monthRow: {
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: spacing.xs,
   },
-  monthTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 14, letterSpacing: 1 },
+  monthTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(14), letterSpacing: ls(1) },
   row: { flexDirection: 'row' },
   weekday: { flex: 1, textAlign: 'center', color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11 },
   slot: { flex: 1, aspectRatio: 1, padding: 2 },

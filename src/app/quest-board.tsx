@@ -12,7 +12,7 @@ import { BOOST_MULTIPLIER, CLASSES, isObjectiveDone } from '@/game';
 import { useGameStore } from '@/store';
 import { useGoals, useObjectives, useToday } from '@/store/hooks';
 import type { ObjectiveView } from '@/store/selectors';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, spacing, windowStyle } from '@/theme';
 import { showDialog } from '@/components/dialog';
 
 type Category = 'daily' | 'weekly' | 'personal';
@@ -183,22 +183,22 @@ const styles = StyleSheet.create({
   },
   menuItemSelected: { backgroundColor: colors.card, borderColor: colors.accent, borderWidth: 2 },
   cursorSlot: { width: 16, alignItems: 'flex-end' },
-  menuLabel: { flex: 1, color: colors.textMuted, fontFamily: fonts.bold, fontSize: 20, letterSpacing: 1.2 },
+  menuLabel: { flex: 1, color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(20), letterSpacing: ls(1.2) },
   menuLabelSelected: { color: colors.accent, fontSize: 24 },
   menuCount: {
     color: colors.background,
     backgroundColor: colors.accent,
     fontFamily: fonts.bold,
-    fontSize: 16,
+    fontSize: fs(16),
     paddingHorizontal: 6,
     overflow: 'hidden',
   },
   boosts: { marginTop: spacing.md, paddingLeft: spacing.xl, gap: 2 },
-  boost: { fontFamily: fonts.bold, fontSize: 16 },
+  boost: { fontFamily: fonts.bold, fontSize: fs(16) },
   panel: { flex: 1 },
   panelContent: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
   panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  panelTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 30 },
+  panelTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(30) },
   blurb: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
   add: {
     ...windowStyle,

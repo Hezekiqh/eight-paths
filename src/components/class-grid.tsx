@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ClassLore } from '@/components/class-lore';
 import { CLASSES, DIMENSIONS, type Dimension } from '@/game';
 import { haptics } from '@/haptics';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, spacing, windowStyle } from '@/theme';
 
 type Props = {
   selected: Dimension | null;
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg,
     ...windowStyle,
   },
-  className: { color: colors.text, fontSize: 22, fontFamily: fonts.bold, marginTop: spacing.xs },
+  className: { color: colors.text, fontSize: fs(22), fontFamily: fonts.bold, marginTop: spacing.xs },
   epithet: {
     color: colors.textMuted,
     fontFamily: fonts.regular,

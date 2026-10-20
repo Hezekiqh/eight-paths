@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Bar } from '@/game';
-import { colors, fonts, spacing } from '@/theme';
+import { MODERN, colors, fonts, fs, spacing } from '@/theme';
 
 type Props = {
   bars: Bar[];
@@ -59,9 +59,9 @@ function describe(bars: Bar[]): string {
 const styles = StyleSheet.create({
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
   column: { flex: 1, alignItems: 'center', gap: 4 },
-  value: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 11, fontVariant: ['tabular-nums'] },
+  value: { color: colors.textMuted, fontFamily: fonts.semibold, fontSize: fs(13), fontVariant: ['tabular-nums'] },
   track: { width: '100%', justifyContent: 'flex-end', alignItems: 'center' },
-  bar: { width: '78%', borderTopLeftRadius: 3, borderTopRightRadius: 3 },
+  bar: { width: '78%', borderTopLeftRadius: MODERN ? 5 : 3, borderTopRightRadius: MODERN ? 5 : 3 },
   empty: {
     width: '78%',
     borderWidth: 1.5,

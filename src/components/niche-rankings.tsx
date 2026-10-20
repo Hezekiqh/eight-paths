@@ -3,12 +3,13 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { CHARACTER_ART } from '@/art/sprites';
 import { showDialog } from '@/components/dialog';
+import { InfoButton, SectionHeader } from '@/components/info-button';
 import { PixelSprite } from '@/components/pixel-sprite';
 import { haptics } from '@/haptics';
 import { BOARDS, BOARD_BY_ID, rankBoard, type Board, type RankedPlayer } from '@/social/rankings';
 import { useRankings } from '@/social/rankings-store';
 import { isCharacterId } from '@/story/companions';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { MODERN, caps, colors, fonts, fs, ls, radius, spacing, windowStyle } from '@/theme';
 
 /** How many players each ranking shows (plus you, if you're further down). */
 const TOP = 5;
@@ -52,9 +53,10 @@ function RankingCard({
       style={styles.card}>
       <View style={styles.cardHead}>
         <Text style={styles.cardTitle}>{board.title}</Text>
+        <InfoButton title={board.title} text={`${board.blurb}\n\nHold this ranking to stop following it.`} size={14} />
+        <View style={styles.flex} />
         {mine >= 0 && <Text style={[styles.myRank, { color }]}>You: #{mine + 1}</Text>}
       </View>
-      <Text style={styles.blurb}>{board.blurb}</Text>
       {shown.map(({ player, score, face, rank }, i) => {
         const isMe = player.userId === meId;
         return (
@@ -100,8 +102,10 @@ export function NicheRankings({
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.section}>NICHE RANKINGS</Text>
-      <Text style={styles.hint}>Follow the rankings you want to compete in. Hold one to remove it.</Text>
+      <SectionHeader
+        title="Niche Rankings"
+        info="Small leaderboards for one kind of collection. Follow the ones you want to compete in, and hold one to stop following it."
+      />
       {players === null ? (
         <ActivityIndicator color={color} />
       ) : (
@@ -116,8 +120,8 @@ export function NicheRankings({
             haptics.tap();
             setPicking((p) => !p);
           }}
-          style={({ pressed }) => [styles.add, { borderColor: color }, pressed && { backgroundColor: colors.cardRaised }]}>
-          <Text style={[styles.addText, { color }]}>{picking ? 'Done adding' : '+ Add a ranking'}</Text>
+          style={({ pressed }) => [styles.add, pressed && { opacity: 0.7 }]}>
+          <Text style={[styles.addText, { color }]}>{picking ? 'Done' : caps('+ Add a ranking')}</Text>
         </Pressable>
       )}
       {picking && (
@@ -143,29 +147,42 @@ export function NicheRankings({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: spacing.sm, marginTop: spacing.lg },
-  section: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 16, letterSpacing: 1.5 },
-  hint: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
-  card: { ...windowStyle, paddingVertical: spacing.sm, marginTop: spacing.xs },
+  wrap: { gap: spacing.sm, marginTop: spacing.md },
+  card: { ...windowStyle, overflow: 'hidden', paddingVertical: spacing.sm, marginTop: spacing.xs },
   cardHead: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
+    alignItems: 'center',
+    gap: spacing.xs,
     paddingHorizontal: spacing.md,
+    paddingBottom: spacing.xs,
   },
-  cardTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 20 },
-  myRank: { fontFamily: fonts.bold, fontSize: 15 },
-  blurb: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, paddingHorizontal: spacing.md },
+  flex: { flex: 1 },
+  cardTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(20) },
+  myRank: { fontFamily: fonts.bold, fontSize: fs(15) },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: 2 },
-  gap: { marginTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, borderStyle: 'dashed' },
-  rank: { width: 24, color: colors.textMuted, fontFamily: fonts.bold, fontSize: 17, textAlign: 'center' },
+  gap: { marginTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  rank: { width: 24, color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(17), textAlign: 'center' },
   sprite: { width: 28, height: 40, alignItems: 'center', justifyContent: 'flex-end' },
-  name: { flex: 1, color: colors.text, fontFamily: fonts.semibold, fontSize: 16 },
-  score: { fontFamily: fonts.bold, fontSize: 15, fontVariant: ['tabular-nums'] },
-  add: { borderWidth: 2, borderStyle: 'dashed', padding: spacing.md, alignItems: 'center', marginTop: spacing.xs },
-  addText: { fontFamily: fonts.bold, fontSize: 16, letterSpacing: 1 },
-  picker: { ...windowStyle },
-  chip: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  chipTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 17 },
+  name: { flex: 1, color: colors.text, fontFamily: fonts.semibold, fontSize: fs(16) },
+  score: { fontFamily: fonts.bold, fontSize: fs(15), fontVariant: ['tabular-nums'] },
+  add: {
+    backgroundColor: MODERN ? colors.cardRaised : 'transparent',
+    borderWidth: MODERN ? 0 : 2,
+    borderStyle: 'dashed',
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    alignItems: 'center',
+    marginTop: spacing.xs,
+  },
+  addText: { fontFamily: fonts.bold, fontSize: fs(16), letterSpacing: ls(1) },
+  picker: { ...windowStyle, overflow: 'hidden' },
+  chip: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  chipTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(17) },
   chipBlurb: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
 });

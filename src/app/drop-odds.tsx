@@ -9,7 +9,7 @@ import { usePremium } from '@/premium/store';
 import { dropOdds } from '@/store/draws';
 import { useClassInfo } from '@/store/hooks';
 import { RARITY_TIERS, type Rarity } from '@/story/companions';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, spacing, windowStyle } from '@/theme';
 
 const STARS: Rarity[] = [5, 4, 3, 2, 1];
 
@@ -83,14 +83,14 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
-  title: { color: colors.text, fontFamily: fonts.bold, fontSize: 22 },
-  done: { fontFamily: fonts.bold, fontSize: 22 },
+  title: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(22) },
+  done: { fontFamily: fonts.bold, fontSize: fs(22) },
   content: { padding: spacing.xl, gap: spacing.lg },
   body: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
   table: { ...windowStyle, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  path: { flex: 1.6, fontFamily: fonts.bold, fontSize: 17 },
+  path: { flex: 1.6, fontFamily: fonts.bold, fontSize: fs(17) },
   cell: {
     flex: 1,
     color: colors.text,
@@ -99,6 +99,6 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     fontVariant: ['tabular-nums'],
   },
-  head: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 16 },
+  head: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(16) },
   fine: { color: colors.textFaint, fontFamily: fonts.regular, fontSize: 12, lineHeight: 16 },
 });

@@ -237,15 +237,20 @@ describe('the last call (N2)', () => {
     expect(plans.filter((p) => p.timeSensitive)).toHaveLength(1);
   });
 
-  it('knocks tonight even with rest tokens (they save habits, not the day), never saying none are left', () => {
-    const plans = planReminders(input({ streak: 14, restTokens: 2, restTokensTomorrow: 1 }));
+  it('knocks tonight with any of its lines, c5 included, none of them mentioning rest tokens', () => {
+    const plans = planReminders(input({ streak: 14, restTokens: 0, restTokensTomorrow: 0 }));
     // A day away ends the streak, so there's only tonight to knock for.
     expect(lastCalls(plans).map((p) => p.date)).toEqual([today]);
+    const seen = new Set<string>();
     for (let i = 0; i < 40; i += 1) {
       const day = addDays(today, i);
-      const knock = lastCalls(planReminders(input({ today: day, lastActive: addDays(day, -1), streak: 14, restTokens: 2 })));
-      expect(knock.map((p) => p.lineId)).not.toContain('c5');
+      for (const knock of lastCalls(planReminders(input({ today: day, lastActive: addDays(day, -1), streak: 14, restTokens: 0 })))) {
+        seen.add(knock.lineId);
+        expect(knock.body).toContain('14');
+        expect(knock.body).not.toMatch(/token|rest day/i);
+      }
     }
+    expect(seen).toContain('c5');
   });
 
   it('knocks tomorrow when today is played and no token is left', () => {

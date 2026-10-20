@@ -9,7 +9,7 @@ import { walkersFor, type HeroId } from './hero';
 import { whereToMeet } from './meet';
 import { JOBS } from './jobs';
 import { MAPS, isMapId, type MapId } from './maps';
-import { EXITS, describeRequirement, howToProgress, standing, type XpTotals } from './progress';
+import { EXITS, describeRequirement, howToProgress, levelPart, standing, whereYouStand, type XpTotals } from './progress';
 
 // Things the player has run into and couldn't do yet: a door that won't open,
 // a job only another Path can do, a fight lost. Each is remembered by id and
@@ -90,7 +90,9 @@ export function describeNotice(id: string, ctx: NoticeContext): Notice | null {
     if (!exit) return null;
     const s = standing(exit.needs, ctx.xp);
     if (s.met) return null;
-    const hint = s.hint ?? `Needs ${describeRequirement(exit.needs)}; you're Lv ${s.have}. ${howToProgress(s)}`;
+    const level = levelPart(exit.needs);
+    const where = level ? `; ${whereYouStand(level, standing(level, ctx.xp))}` : '';
+    const hint = s.hint ?? `Needs ${describeRequirement(exit.needs)}${where}. ${howToProgress(s)}`;
     return { id, map: exit.from, place: MAPS[exit.from].name, title: exit.label, hint };
   }
   if (!isMapId(a)) return null;

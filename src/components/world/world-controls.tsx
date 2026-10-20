@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptics } from '@/haptics';
 import type { ControlScheme } from '@/world/store';
-import { FRAME, colors, fonts } from '@/theme';
+import { FRAME, colors, fonts } from '@/theme/pixel';
 
 import type { WorldSim } from './world-view';
 

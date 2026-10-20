@@ -22,7 +22,7 @@ import { useTradeNotices } from '@/social/notices';
 import { describeSide } from '@/social/trade';
 import { useClassInfo } from '@/store/hooks';
 import { COMPANIONS, type CharacterId } from '@/story/companions';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, spacing, windowStyle } from '@/theme';
 
 // Timings in ms: the departures walk off one by one, then the cocoons drop in.
 const START = 500;
@@ -157,12 +157,12 @@ export default function TradeMoment() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { flex: 1, padding: spacing.xl, gap: spacing.lg },
-  kicker: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 15, letterSpacing: 2, marginTop: spacing.xl },
-  title: { color: colors.text, fontFamily: fonts.bold, fontSize: 32 },
+  kicker: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(15), letterSpacing: ls(2), marginTop: spacing.xl },
+  title: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(32) },
   block: { ...windowStyle, padding: spacing.lg, gap: spacing.md },
-  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 14, letterSpacing: 1.5 },
+  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(14), letterSpacing: ls(1.5) },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, minHeight: 90, alignItems: 'flex-end' },
   slot: { alignItems: 'center', gap: spacing.xs },
-  slotName: { color: colors.text, fontFamily: fonts.bold, fontSize: 12, maxWidth: 70 },
+  slotName: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(12), maxWidth: 70 },
   body: { color: colors.text, fontFamily: fonts.regular, fontSize: 16, lineHeight: 22 },
 });

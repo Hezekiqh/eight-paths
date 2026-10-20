@@ -7,7 +7,7 @@ import { playSound } from '@/audio';
 import { LETTER_MS, TypewriterText } from '@/components/typewriter-text';
 import { Portrait } from '@/components/world/portrait';
 import { haptics } from '@/haptics';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, spacing, windowStyle } from '@/theme/pixel';
 import type { Question } from '@/world/maps';
 import { shownQuestions } from '@/world/menu';
 import { portraitFor, splitSpeaker, voiceFor } from '@/world/portraits';

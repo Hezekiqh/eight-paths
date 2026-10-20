@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts, spacing } from '@/theme';
+import { colors, fonts, fs, spacing } from '@/theme';
 
 type Props = {
   title: string;
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   cancel: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 17 },
-  title: { color: colors.text, fontSize: 22, fontFamily: fonts.bold },
-  action: { fontSize: 22, fontFamily: fonts.bold },
+  title: { color: colors.text, fontSize: fs(22), fontFamily: fonts.bold },
+  action: { fontSize: fs(22), fontFamily: fonts.bold },
   disabled: { opacity: 0.35 },
 });

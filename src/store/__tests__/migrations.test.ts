@@ -5,7 +5,7 @@ import { MIGRATIONS, migrateSave, sanitizeSave, type Migration } from '../migrat
 const player = {
   name: 'Ada',
   classDimension: 'intellectual',
-  restTokens: 2,
+  restTokens: 0,
   onboardedAt: '2026-09-01',
   tutorialComplete: true,
   notificationTime: '20:00',
@@ -170,7 +170,16 @@ describe('sanitizeSave', () => {
 
   it('repairs out-of-range player settings', () => {
     const save = sanitizeSave({ ...valid, player: { ...player, restTokens: 9, notificationTime: '99:99', name: '' } });
-    expect(save.player).toMatchObject({ restTokens: 3, notificationTime: '20:00', name: 'Adventurer' });
+    expect(save.player).toMatchObject({ restTokens: 0, notificationTime: '20:00', name: 'Adventurer' });
+  });
+
+  it('clears rest tokens left in an old save, keeping the rest days already spent', () => {
+    const restDays = [{ date: '2026-09-02', dimension: 'physical', questId: 'q1' }];
+    for (const restTokens of [1, 2, 3]) {
+      const save = sanitizeSave({ ...valid, player: { ...player, restTokens }, restDays });
+      expect(save.player?.restTokens).toBe(0);
+      expect(save.restDays).toEqual(restDays);
+    }
   });
 
   it('cleans quest schedules', () => {

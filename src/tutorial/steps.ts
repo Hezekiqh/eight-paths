@@ -1,7 +1,7 @@
 export type Rect = { x: number; y: number; width: number; height: number };
 
 /** The screens the tour walks through: the tabs, and the habit creator. */
-export type TourRoute = '/' | '/collection' | '/social-tab' | '/journey' | '/world' | '/quest-editor';
+export type TourRoute = '/' | '/collection' | '/social-tab' | '/journey' | '/quest-editor';
 
 export type TourStep = {
   /** What the Keeper says. `{name}` is the player's name; `{hero}` the first hero to wake. */
@@ -21,91 +21,47 @@ export type TourStep = {
 
 /**
  * The Keeper's walk through the game, straight after the player gives their
- * name. A habit is made (the habit creator, where the eight Paths are
- * explained), the graph is shown, the first habit is completed together (its
- * hero hatches), then each tab, ending at the Other World's door. The player
- * steps outside when they're ready.
+ * name, kept simple (author, Oct 19, 2026): what Eight Paths is, the first
+ * habit tapped together (its hero hatches), where new habits are made, then
+ * Stats, Social and Collection, and back Home to the Other World's card.
  */
 export const TOUR_STEPS: TourStep[] = [
-  { route: '/', line: 'Ah, {name}. There you are. Let me show you how things work around here.' },
-  {
-    route: '/',
-    target: 'add-quest',
-    line: 'Everything here begins with a habit: something real that you do. New ones are made here. Let me show you.',
-  },
-  {
-    route: '/quest-editor',
-    href: '/quest-editor?tour=1',
-    target: 'paths',
-    line: 'Every habit walks one of eight Paths, the eight parts of a whole life. Neglect one, and the others feel it.',
-  },
-  {
-    route: '/quest-editor',
-    href: '/quest-editor?tour=1',
-    target: 'paths',
-    line: 'The Warrior is your body: sleep, movement, what you eat. The Noble is your money. The Mage is your mind, and everything it is still curious about.',
-  },
-  {
-    route: '/quest-editor',
-    href: '/quest-editor?tour=1',
-    target: 'paths',
-    line: 'The Cleric is meaning: faith, values, quiet. The Monk is your heart, and how kindly you treat yourself. The Bard is your people, the ones you call.',
-  },
-  {
-    route: '/quest-editor',
-    href: '/quest-editor?tour=1',
-    target: 'paths',
-    line: 'The Artificer is your work and your craft. The Ranger is the world around you: fresh air, and the places you live. Make habits here whenever you like.',
-  },
+  { route: '/', line: "Hello. My name is… well, that isn't important. Let me show you around." },
   {
     route: '/',
     target: 'radar',
-    line: 'This is a reflection of you. As time goes on, you will see which habits you put first, and you may want to adjust.',
+    line: 'Eight Paths is a habit tracker. Every habit you keep belongs to one of eight forms of wellness.',
   },
   {
     route: '/',
     target: 'first-quest',
     complete: 'first-quest',
-    line: "Here you'll find your habits. Let's complete this first one together. Tap it.",
+    line: 'Here is your first habit. Tap it.',
   },
   {
     route: '/',
-    line: 'Congratulations. {hero} is awake, and joins you. Only {left} heroes to go.',
+    target: 'add-quest',
+    line: "When you're ready to make your own, start a habit here.",
   },
   {
     route: '/journey',
     target: 'journey',
-    line: 'Here are your stats: your level, what is improving, what needs tending, and when you do best. Health data is coming soon.',
+    line: 'Your stats show how your habits are going. They fill in as you go.',
   },
   {
     route: '/social-tab',
     target: 'social',
-    line: 'In Social you can search for friends, look through their collections, and add them to your leaderboard.',
+    line: 'In Social you can join, add your friends, and see the top collections.',
   },
   {
     route: '/collection',
     target: 'collection',
-    line: "Here are the heroes you've collected. The more stars, the rarer they are: five-star heroes are the rarest of all.",
+    line: 'Your habits wake heroes. Every one you find is kept here.',
   },
   {
-    route: '/world',
-    target: 'regulator',
-    line: 'Every setting lives here, under Settings. So does the Dopamine Regulator, for seasoned travellers: it shows how super stimuli wear down your Dopamine Baseline, and how your habits bring them back.',
-  },
-  {
-    route: '/world',
-    target: 'regulator',
-    line: 'It is part of Premium, and stays off unless you choose it.',
-  },
-  {
-    route: '/world',
+    route: '/',
     target: 'step-outside',
-    line: 'And lastly, the Other World. The habits you keep in your life strengthen your party here.',
-  },
-  {
-    route: '/world',
-    target: 'step-outside',
-    line: "Step in whenever you're ready. I have been waiting for you for a long time.",
+    line: "And when you want to play, step into the Other World. I'll be waiting.",
   },
 ];
 

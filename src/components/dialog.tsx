@@ -4,7 +4,7 @@ import { FullWindowOverlay } from 'react-native-screens';
 import { create } from 'zustand';
 
 import { haptics } from '@/haptics';
-import { FRAME, colors, fonts, spacing, windowStyle } from '@/theme';
+import { FRAME, colors, fonts, fs, ls, spacing, windowStyle } from '@/theme';
 
 export type DialogButton = {
   text: string;
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   window: { ...windowStyle, width: '100%', maxWidth: 400, padding: spacing.lg, gap: spacing.sm },
-  title: { color: colors.text, fontFamily: fonts.bold, fontSize: 22 },
+  title: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(22) },
   message: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
   buttons: { gap: spacing.sm, marginTop: spacing.sm },
   buttonRow: { flexDirection: 'row' },
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   danger: { backgroundColor: colors.danger },
   quiet: { backgroundColor: colors.card, borderColor: colors.border },
   pressed: { transform: [{ translateX: 2 }, { translateY: 2 }], shadowOffset: { width: 1, height: 1 } },
-  label: { color: colors.background, fontFamily: fonts.bold, fontSize: 16, letterSpacing: 1 },
+  label: { color: colors.background, fontFamily: fonts.bold, fontSize: fs(16), letterSpacing: ls(1) },
   dangerLabel: { color: colors.background },
   quietLabel: { color: colors.textMuted },
 });

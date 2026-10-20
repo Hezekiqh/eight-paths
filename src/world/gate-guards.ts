@@ -2,11 +2,9 @@ import type { MapId } from './maps';
 import {
   describeRequirement,
   EXITS,
-  FOREST_LEVEL,
-  KING_LEVEL,
   levelPart,
-  NORTH_ROAD_LEVEL,
   standing,
+  whereYouStand,
   type Exit,
   type Standing,
   type XpTotals,
@@ -24,7 +22,7 @@ export type LevelGate = {
   map: MapId;
   /** The guard's NPC id on that map. */
   guard: string;
-  /** What's behind it, for the Premium sheet: "The forest opens at Lv 10." */
+  /** What's behind it, for the Premium sheet: "The forest opens with 3 Paths at Lv 7." */
   place: string;
   /** Why not, while you're under the level. */
   lines: string[];
@@ -38,21 +36,21 @@ export const LEVEL_GATES: LevelGate[] = [
     map: 'warrior-city',
     guard: 'gate-guard-north',
     place: 'The road north',
-    lines: [`Nobody goes north under Lv ${NORTH_ROAD_LEVEL}. King's orders. The road eats the weak.`],
+    lines: ["Nobody goes north till three of your Paths are Lv 7. King's orders. The road eats the weak."],
   },
   {
     exit: 'south-forest',
     map: 'south-road',
     guard: 'gate-guard-forest',
     place: 'The forest',
-    lines: [`Nobody goes in those woods under Lv ${FOREST_LEVEL}. Things happen in there. I don't ask what.`],
+    lines: ["Nobody goes in those woods till three of your Paths are Lv 7. Things happen in there. I don't ask what."],
   },
   {
     exit: 'town-keep',
     map: 'kingdom-town',
     guard: 'gate-guard-castle',
     place: 'The castle',
-    lines: [`The king receives the strong. Lv ${KING_LEVEL}, or you can admire the gate from here.`],
+    lines: ['The king receives the strong. Every Path at Lv 7, or you can admire the gate from here.'],
     notYet: "Strong enough. That's not all the king asks, mind.",
   },
 ];
@@ -88,11 +86,12 @@ export function gateBlock(gate: LevelGate, xp: XpTotals): GateBlock {
   return { kind: level.met ? 'flags' : 'level', level, all, story };
 }
 
-/** "It needs Overall Lv 10. You're Lv 8. Finish about 4 more habits." */
+/** "It needs 3 Paths at Lv 7. You have 1 of 3. Finish about 4 more habits." */
 export function requirementLine(gate: LevelGate, s: Standing): string {
   const part = levelPart(exitOf(gate).needs);
   const plural = s.habitsLeft === 1 ? '' : 's';
-  return `It needs ${part ? describeRequirement(part) : `Lv ${s.need}`}. You're Lv ${s.have}. Finish about ${s.habitsLeft} more habit${plural}.`;
+  const where = part ? whereYouStand(part, s) : `you're Lv ${s.have}`;
+  return `It needs ${part ? describeRequirement(part) : `Lv ${s.need}`}. ${where[0].toUpperCase()}${where.slice(1)}. Finish about ${s.habitsLeft} more habit${plural}.`;
 }
 
 /**
@@ -106,15 +105,18 @@ export function guardLines(gate: LevelGate, block: GateBlock): string[] {
 }
 
 /**
- * The Premium sheet's text, for a gate shut by its level (author, Oct 7, 2026): "The forest opens at Lv 10.
- * You're Lv 8: about 4 more habits. Or go anywhere now with Premium." Where the story still bars the way
- * too (the castle road), Premium only lifts the level, and it says so.
+ * The Premium sheet's text, for a gate shut by its level (author, Oct 7, 2026): "The forest opens with
+ * 3 Paths at Lv 7. You have 1 of 3: about 4 more habits. Or go anywhere now with Premium." Where the story
+ * still bars the way too (the castle road), Premium only lifts the level, and it says so.
  */
 export function gatePrompt(gate: LevelGate, block: GateBlock): string {
   const s = block.level;
   const plural = s.habitsLeft === 1 ? '' : 's';
+  const part = levelPart(exitOf(gate).needs);
+  const needs = part ? describeRequirement(part) : `Lv ${s.need}`;
+  const where = part ? whereYouStand(part, s) : `you're Lv ${s.have}`;
   return (
-    `${gate.place} opens at Lv ${s.need}. You're Lv ${s.have}: about ${s.habitsLeft} more habit${plural}. ` +
+    `${gate.place} opens with ${needs}. ${where[0].toUpperCase()}${where.slice(1)}: about ${s.habitsLeft} more habit${plural}. ` +
     (block.story ? 'Or lift every level barrier now with Premium.' : 'Or go anywhere now with Premium.')
   );
 }

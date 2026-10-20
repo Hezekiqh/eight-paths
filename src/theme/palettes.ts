@@ -23,6 +23,12 @@ export type Theme = {
   description: string;
   /** Dark backgrounds: light status bar and dark system pickers. */
   dark: boolean;
+  /**
+   * Modern look for the habit side: a clean sans-serif, rounded cards and
+   * soft shadows. Retro themes draw pixel windows everywhere; the Other World
+   * stays pixel art either way.
+   */
+  modern?: boolean;
   colors: Palette;
   /** Each class's colour, tuned to read on this theme's windows. */
   classColors: Record<Dimension, string>;
@@ -52,11 +58,79 @@ const INK: Record<Dimension, string> = {
   environmental: '#276B2B',
 };
 
+/** Class colours for the calm themes: softer, less saturated hues. */
+const CALM_LIGHT: Record<Dimension, string> = {
+  physical: '#D9534F',
+  financial: '#C08A1E',
+  intellectual: '#6E5BD6',
+  spiritual: '#3B82A6',
+  emotional: '#159488',
+  social: '#C2449A',
+  occupational: '#D9772B',
+  environmental: '#3D9A4A',
+};
+
+const CALM_DARK_CLASSES: Record<Dimension, string> = {
+  physical: '#FF7A7A',
+  financial: '#F2C462',
+  intellectual: '#A796FF',
+  spiritual: '#7CC4E8',
+  emotional: '#4FD1C1',
+  social: '#F07CC8',
+  occupational: '#FFA45C',
+  environmental: '#6FD67E',
+};
+
+/**
+ * The dark half of Calm. Not listed on its own: Calm follows the phone's
+ * light or dark setting at launch (see src/theme/index.ts).
+ */
+export const CALM_DARK: Theme = {
+  name: 'Calm',
+  description: 'Clean and quiet. Follows your phone’s light or dark mode.',
+  dark: true,
+  modern: true,
+  colors: {
+    background: '#111113',
+    card: '#1C1C1F',
+    cardRaised: '#2A2A2E',
+    border: '#2E2E33',
+    frame: '#3A3A40',
+    accent: '#8F8CF5',
+    text: '#F2F2F5',
+    textMuted: '#A9A9B2',
+    textFaint: '#8C8C96',
+    danger: '#FF6B6B',
+    shadow: '#000000',
+  },
+  classColors: CALM_DARK_CLASSES,
+};
+
 /**
  * Every theme a player can pick. Names are our own: styles can be inspired by
  * other games, names and logos can't. Each text colour passes 4.5:1 on cards.
  */
 export const THEMES = {
+  calm: {
+    name: 'Calm',
+    description: 'Clean and quiet. Follows your phone’s light or dark mode.',
+    dark: false,
+    modern: true,
+    colors: {
+      background: '#F5F5F7',
+      card: '#FFFFFF',
+      cardRaised: '#EEEEF1',
+      border: '#E4E4E9',
+      frame: '#DCDCE2',
+      accent: '#5B57D1',
+      text: '#1C1C1E',
+      textMuted: '#5E5E66',
+      textFaint: '#73737B',
+      danger: '#C9372C',
+      shadow: '#000000',
+    },
+    classColors: CALM_LIGHT,
+  },
   scroll: {
     name: 'Scroll',
     description: 'Aged parchment and dark ink, sealed in red wax.',
@@ -156,7 +230,10 @@ export const THEMES = {
 
 export type ThemeId = keyof typeof THEMES;
 
-export const DEFAULT_THEME: ThemeId = 'scroll';
+export const DEFAULT_THEME: ThemeId = 'calm';
+
+/** Free for everyone: Calm, and Scroll, the default before Calm. */
+export const FREE_THEMES: readonly ThemeId[] = ['calm', 'scroll'];
 
 export function isThemeId(value: unknown): value is ThemeId {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(THEMES, value);

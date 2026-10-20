@@ -37,43 +37,34 @@ describe('placeTour', () => {
 });
 
 describe('TOUR_STEPS', () => {
-  it('starts on Today with the Keeper speaking, pointing at nothing', () => {
+  it('is eight simple steps', () => {
+    expect(TOUR_STEPS).toHaveLength(8);
+  });
+
+  it('starts on Home with the Keeper speaking, pointing at nothing', () => {
     expect(TOUR_STEPS[0].route).toBe('/');
     expect(TOUR_STEPS[0].target).toBeUndefined();
   });
 
-  it('ends at the door into the Other World', () => {
-    const last = TOUR_STEPS[TOUR_STEPS.length - 1];
-    expect(last.route).toBe('/world');
-    expect(last.target).toBe('step-outside');
+  it('says what Eight Paths is: a habit tracker, in eight forms of wellness', () => {
+    expect(TOUR_STEPS[1].line).toContain('habit tracker');
+    expect(TOUR_STEPS[1].line).toContain('eight forms of wellness');
   });
 
-  it('makes a habit, comes back to Today, then visits each tab once, in tab-bar order', () => {
-    const visited = TOUR_STEPS.map((s) => s.route).filter((r, i, all) => r !== all[i - 1]);
-    expect(visited).toEqual(['/', '/quest-editor', '/', '/journey', '/social-tab', '/collection', '/world']);
-  });
-
-  it('introduces the Dopamine Regulator on Profile: what it is, that it is Premium and optional, and where', () => {
-    const said = TOUR_STEPS.filter((s) => s.target === 'regulator')
-      .map((s) => s.line)
-      .join(' ');
-    expect(said).toContain('Dopamine Regulator');
-    expect(said).toContain('Premium');
-    expect(said).toContain('off unless');
-  });
-
-  it('explains all eight Paths in the habit creator', () => {
-    const said = TOUR_STEPS.filter((s) => s.route === '/quest-editor')
-      .map((s) => s.line)
-      .join(' ');
-    for (const cls of ['Warrior', 'Noble', 'Mage', 'Cleric', 'Monk', 'Bard', 'Artificer', 'Ranger'])
-      expect(said).toContain(cls);
-  });
-
-  it('completes the first habit together, then celebrates the first hero', () => {
+  it('has the first habit tapped, then shows where new habits are made', () => {
     const at = TOUR_STEPS.findIndex((s) => s.complete === 'first-quest');
     expect(TOUR_STEPS[at].target).toBe('first-quest');
-    expect(TOUR_STEPS[at + 1].line).toContain('{hero}');
-    expect(TOUR_STEPS[at + 1].line).toContain('{left} heroes to go');
+    expect(TOUR_STEPS[at + 1].target).toBe('add-quest');
+  });
+
+  it('visits Stats, Social and Collection in tab-bar order, then returns Home', () => {
+    const visited = TOUR_STEPS.map((s) => s.route).filter((r, i, all) => r !== all[i - 1]);
+    expect(visited).toEqual(['/', '/journey', '/social-tab', '/collection', '/']);
+  });
+
+  it("ends on Home, at the Other World's card", () => {
+    const last = TOUR_STEPS[TOUR_STEPS.length - 1];
+    expect(last.route).toBe('/');
+    expect(last.target).toBe('step-outside');
   });
 });

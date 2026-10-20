@@ -1,19 +1,19 @@
-import { SymbolView } from 'expo-symbols';
+import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ActivityCalendar } from '@/components/activity-calendar';
 import { showDialog } from '@/components/dialog';
-import { ProgressStrip } from '@/components/progress-strip';
+import { InfoButton, SectionHeader } from '@/components/info-button';
 import { Screen } from '@/components/screen';
 import { Segmented } from '@/components/segmented';
 import { BarChart } from '@/components/stats/bar-chart';
-import { Highlight } from '@/components/stats/highlight';
 import { PathBars } from '@/components/stats/path-bars';
-import { CLASSES, DAYS_PER_TOKEN, MAX_REST_TOKENS, WEEKDAY_NAMES, type Stats, type StatsPeriod } from '@/game';
+import { CLASSES, WEEKDAY_NAMES, type Stats, type StatsPeriod } from '@/game';
 import { useClassInfo, usePlayer, useProgressSummary, useStats, useToday } from '@/store/hooks';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import type { ProgressSummary } from '@/store/selectors';
 import { useTourScroller, useTourTarget } from '@/tutorial/tour';
+import { colors, fonts, fs, spacing, windowStyle } from '@/theme';
 
 const PERIODS = [
   { value: 'week', label: 'Week' },
@@ -23,25 +23,30 @@ const PERIODS = [
 
 /** "this week", and the period it's compared with. */
 const NOW: Record<StatsPeriod, string> = { week: 'this week', month: 'the last 30 days', year: 'the last year' };
-const BEFORE: Record<StatsPeriod, string> = { week: 'last week', month: 'the 30 days before', year: 'the year before' };
-const TIMELINE: Record<StatsPeriod, string> = {
-  week: 'Each day of the last 7',
-  month: 'The last 30 days, 6 days at a time',
-  year: 'Each month of the last year',
+/** Behind the big chart's ⓘ. */
+const OVERVIEW_HELP: Record<StatsPeriod, string> = {
+  week: 'The share of habits that were due this week and got done. Each bar is a day. Rest days and habits not scheduled that day don’t count against you.',
+  month: 'The share of habits that were due in the last 30 days and got done. Each bar is a day. Rest days and habits not scheduled that day don’t count against you.',
+  year: 'The share of habits that were due in the last year and got done. Each bar is a month. Rest days and habits not scheduled don’t count against you.',
 };
+const STREAK_HELP = 'Days in a row you’ve done at least one habit. Do nothing for a day and it starts again.';
+const DAYS_HELP = 'Every day you’ve done at least one habit, since you started.';
+const PATHS_HELP = 'How much of each Path’s habits got done.';
+const INSIGHTS_HELP =
+  'Swipe through what your habits say about you: when you usually do them, the one you do most, the one you keep least, and your longest streak going.';
+const CALENDAR_HELP =
+  'Each day is coloured by how much of what was due got done: green from half up, red below. The darker the colour, the closer to 100% or 0%. Grey days had nothing due.';
+/** Label every day of the week, every week of the month, every month of the year. */
+const LABEL_EVERY: Record<StatsPeriod, number> = { week: 1, month: 7, year: 1 };
 
 const pct = (rate: number | null) => (rate === null ? '—' : `${Math.round(rate * 100)}%`);
-const pts = (change: number) => `${change > 0 ? '+' : ''}${Math.round(change * 100)} pts`;
 
-const REST_TOKENS_HELP = `Miss a habit and a rest token saves that habit's streak: one token for each habit missed. It doesn't save the day, so your days-in-a-row streak still resets if you do nothing at all.\n\nYou earn one for every ${DAYS_PER_TOKEN} days in a row you show up, and can hold up to ${MAX_REST_TOKENS}.`;
 
 /**
- * The Stats tab: first your rest tokens and consistency (your name, level, XP
- * and HP are on Today; Friends are on Social; the Regulator is in Settings);
- * then how reliably you keep what you schedule, for a week, a month
- * or a year. First the overall rate, then what's worth pointing out (most
- * improved, most consistent, needs tending), then the same rate over time, by
- * Path and by weekday, a few patterns in words, and the calendar.
+ * The Stats tab, pictures first and few words: how reliably you keep what you
+ * schedule, for a week, a month or a year, as one big chart; your streak and
+ * days shown up; then by Path, patterns and the calendar. Every
+ * explanation sits behind an ⓘ.
  */
 export default function StatsScreen() {
   const today = useToday();
@@ -51,174 +56,219 @@ export default function StatsScreen() {
   const player = usePlayer();
   const summary = useProgressSummary(today);
   const scroller = useTourScroller();
-  const summaryRef = useTourTarget('journey', scroller);
+  const chartRef = useTourTarget('journey', scroller);
 
   if (!classInfo || !player) return null;
   const color = classInfo.color;
 
   return (
     <Screen title="Stats" scrollRef={scroller.ref} onScroll={scroller.onScroll}>
-      <View style={styles.extras}>
-        <Pressable
-          style={styles.tokens}
-          accessibilityRole="button"
-          accessibilityLabel={`${player.restTokens} of ${MAX_REST_TOKENS} rest tokens`}
-          accessibilityHint="What rest tokens do"
-          onPress={() => showDialog('Rest tokens', REST_TOKENS_HELP)}>
-          {Array.from({ length: MAX_REST_TOKENS }, (_, i) => (
-            <SymbolView
-              key={i}
-              name={i < player.restTokens ? 'moon.stars.fill' : 'moon.stars'}
-              tintColor={i < player.restTokens ? color : colors.textFaint}
-              size={18}
-            />
-          ))}
-          <Text style={styles.tokenText}>
-            {player.restTokens} rest {player.restTokens === 1 ? 'token' : 'tokens'}
-          </Text>
-        </Pressable>
-      </View>
-
-      <View ref={summaryRef} collapsable={false}>
-        <ProgressStrip summary={summary} color={color} />
-      </View>
-
-      <Text style={styles.section}>YOUR HABITS</Text>
       <Segmented options={PERIODS} value={period} onChange={setPeriod} color={color} />
-
-      <Text style={styles.section}>HIGHLIGHTS</Text>
-      <Highlights s={s} />
-
-      <Text style={styles.section}>OVER TIME</Text>
-      <View style={styles.card}>
-        <BarChart bars={s.timeline} color={color} />
-        <Text style={styles.caption}>{TIMELINE[period]} · share of what was due that got done</Text>
+      {/* The Keeper's tour points at the big chart. */}
+      <View ref={chartRef} collapsable={false}>
+        <Overview s={s} color={color} />
       </View>
 
-      <Text style={styles.section}>BY PATH</Text>
+      <View style={styles.tiles}>
+        <Tile
+          symbol="flame.fill"
+          color={summary.showUp.current > 0 ? color : colors.textFaint}
+          value={summary.showUp.current}
+          label="Streak"
+          onPress={() => showDialog('Streak', `${STREAK_HELP}\n\nYour best: ${summary.showUp.best}.`)}
+        />
+        <Tile
+          symbol="sun.max.fill"
+          color={color}
+          value={summary.daysShownUp}
+          label="Days"
+          onPress={() => showDialog('Days shown up', DAYS_HELP)}
+        />
+      </View>
+
+      <SectionHeader title="By Path" info={PATHS_HELP} />
       <View style={styles.card}>
         <PathBars paths={s.paths} />
-        <Text style={styles.caption}>▲▼ points since {BEFORE[period]}</Text>
       </View>
 
-      <Text style={styles.section}>PATTERNS</Text>
-      <View style={styles.card}>
-        {period !== 'week' && (
-          <>
-            <Text style={styles.label}>BY WEEKDAY</Text>
-            <BarChart bars={s.weekdays} color={color} height={80} highlight={s.bestDay?.label ?? null} />
-          </>
-        )}
-        <Patterns s={s} />
-      </View>
+      <SectionHeader title="Insights" info={INSIGHTS_HELP} />
+      <InsightCards s={s} color={color} />
 
-      <Text style={styles.section}>CALENDAR</Text>
-      <ActivityCalendar today={today} color={color} />
+      <SectionHeader title="Calendar" info={CALENDAR_HELP} />
+      <ActivityCalendar today={today} />
     </Screen>
   );
 }
 
-function Highlights({ s }: { s: Stats }) {
+/**
+ * The big chart at the top: how much of what was due got done this period,
+ * how that compares with the period before, and a bar for each day (or month).
+ */
+function Overview({ s, color }: { s: Stats; color: string }) {
   const p = s.period;
+  const { current } = s.overall;
   return (
-    <View style={styles.highlights}>
-      <Highlight
-        title="MOST IMPROVED"
-        icon="arrow.up.right"
-        dimension={s.mostImproved?.dimension ?? null}
-        figure={s.mostImproved?.change ? pts(s.mostImproved.change) : undefined}
-        detail={
-          s.mostImproved
-            ? `${pct(s.mostImproved.previous.rate)} ${BEFORE[p]}, ${pct(s.mostImproved.current.rate)} ${NOW[p]}.`
-            : `Nothing has climbed since ${BEFORE[p]} yet. Keep showing up and it will.`
-        }
-      />
-      <Highlight
-        title="MOST CONSISTENT"
-        icon="checkmark.seal.fill"
-        dimension={s.mostConsistent?.dimension ?? null}
-        figure={s.mostConsistent ? pct(s.mostConsistent.current.rate) : undefined}
-        detail={
-          s.mostConsistent
-            ? `${s.mostConsistent.current.done} of ${s.mostConsistent.current.due} kept ${NOW[p]}. Your steadiest Path.`
-            : 'A few days of habits, and your steadiest Path shows up here.'
-        }
-      />
-      <Highlight
-        title="NEEDS TENDING"
-        icon="leaf.fill"
-        dimension={s.needsTending?.dimension ?? null}
-        figure={s.needsTending ? pct(s.needsTending.current.rate) : undefined}
-        detail={
-          s.needsTending
-            ? `Kept ${pct(s.needsTending.current.rate)} of the time. One small habit here goes a long way.`
-            : 'Nothing is falling behind. Every Path you keep is holding up.'
-        }
-      />
+    <View style={styles.card}>
+      <View style={styles.headline}>
+        <Text style={[styles.rate, { color }]}>{pct(current.rate)}</Text>
+        <View style={styles.headlineText}>
+          <Text style={styles.headlineTitle}>done {NOW[p]}</Text>
+        </View>
+        <InfoButton title="Habits done" text={OVERVIEW_HELP[p]} />
+      </View>
+      <BarChart bars={s.timeline} color={color} height={p === 'month' ? 110 : 130} every={LABEL_EVERY[p]} />
     </View>
   );
 }
 
-/** A few plain sentences about how the period went: when, what, and what's slipping. */
-function Patterns({ s }: { s: Stats }) {
-  const lines: string[] = [];
-  if (s.bestDay?.rate != null) {
-    const name = WEEKDAY_NAMES[['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(s.bestDay.label)];
-    lines.push(`${name} is your strongest day: ${pct(s.bestDay.rate)} kept.`);
-  }
-  const timed = s.timeOfDay.reduce((n, t) => n + t.count, 0);
-  const peak = [...s.timeOfDay].sort((a, b) => b.count - a.count)[0];
-  if (timed >= 3 && peak.count > 0) {
-    lines.push(`You do most habits in the ${peak.label.toLowerCase()} (${Math.round((peak.count / timed) * 100)}%).`);
-  }
-  if (s.questsDone > 0) lines.push(`${s.questsDone} ${s.questsDone === 1 ? 'habit' : 'habits'} done ${NOW[s.period]}.`);
-  if (s.slipping) lines.push(`"${s.slipping.quest.title}" is slipping: ${pct(s.slipping.rate)} kept.`);
+/** A small number with its icon and one word; tapping says what it means. */
+function Tile({
+  symbol,
+  color,
+  value,
+  label,
+  onPress,
+}: {
+  symbol: SFSymbol;
+  color: string;
+  value: number;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value}`}
+      accessibilityHint="Explains it"
+      onPress={onPress}
+      style={({ pressed }) => [styles.tile, pressed && { opacity: 0.7 }]}>
+      <SymbolView name={symbol} tintColor={color} size={18} />
+      <Text style={styles.tileValue}>{value}</Text>
+      <Text style={styles.tileLabel} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** "7:42 PM", in the phone's own clock style. */
+function clock(minutes: number): string {
+  const date = new Date();
+  date.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+  return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+type Insight = { key: string; symbol: SFSymbol; title: string; value: string; detail: string };
+
+/** Enough copies of the deck that swiping never reaches an end. */
+const LOOPS = 200;
+
+const weekdayName = (label: string) => WEEKDAY_NAMES[['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(label)];
+const times = (n: number) => `${n} ${n === 1 ? 'time' : 'times'}`;
+const dayCount = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
+const longDate = (key: string) =>
+  new Date(`${key}T12:00:00`).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+
+/** The twenty insights, from this period's stats and your whole journey. */
+function buildInsights(s: Stats, summary: ProgressSummary): Insight[] {
+  const i = s.insights;
+  const now = NOW[s.period];
+  const notYet = 'A few more days of habits';
+  const path = (p: Stats['mostConsistent']) => (p ? CLASSES[p.dimension] : null);
+  const strong = path(s.mostConsistent);
+  const tending = path(s.needsTending);
+  return [
+    { key: 'time', symbol: 'clock.fill', title: 'Average completion time', value: i.averageTime === null ? '—' : clock(i.averageTime), detail: i.averageTime === null ? notYet : `Habits done ${now}` },
+    { key: 'favorite', symbol: 'heart.fill', title: 'Favorite habit', value: i.favorite?.quest.title ?? '—', detail: i.favorite ? `Done ${times(i.favorite.done)} ${now}` : notYet },
+    { key: 'least', symbol: 'heart.slash', title: 'Least favorite habit', value: i.leastFavorite?.quest.title ?? '—', detail: i.leastFavorite ? `${pct(i.leastFavorite.rate)} done ${now}` : notYet },
+    { key: 'streak', symbol: 'flame.fill', title: 'Longest habit streak', value: i.longestStreak ? dayCount(i.longestStreak.days) : '—', detail: i.longestStreak?.quest.title ?? 'No streak going yet' },
+    { key: 'best-day', symbol: 'calendar', title: 'Best day', value: i.bestWeekday ? weekdayName(i.bestWeekday.label) : '—', detail: i.bestWeekday ? `${pct(i.bestWeekday.rate)} done` : notYet },
+    { key: 'worst-day', symbol: 'calendar.badge.exclamationmark', title: 'Hardest day', value: i.worstWeekday ? weekdayName(i.worstWeekday.label) : '—', detail: i.worstWeekday ? `${pct(i.worstWeekday.rate)} done` : notYet },
+    { key: 'peak', symbol: 'sun.max.fill', title: 'Favorite time of day', value: i.peakTime ?? '—', detail: i.peakTime ? `When most habits get done` : notYet },
+    { key: 'earliest', symbol: 'sunrise.fill', title: 'Earliest habit', value: i.earliest === null ? '—' : clock(i.earliest), detail: i.earliest === null ? notYet : `The earliest one ${now}` },
+    { key: 'latest', symbol: 'moon.fill', title: 'Latest habit', value: i.latest === null ? '—' : clock(i.latest), detail: i.latest === null ? notYet : `The latest one ${now}` },
+    { key: 'perfect', symbol: 'checkmark.seal.fill', title: 'Perfect days', value: String(i.perfectDays), detail: `Everything due got done, ${now}` },
+    { key: 'busiest', symbol: 'bolt.fill', title: 'Busiest day', value: i.busiestDay ? `${i.busiestDay.count} habits` : '—', detail: i.busiestDay ? longDate(i.busiestDay.date) : notYet },
+    { key: 'done', symbol: 'checkmark.circle.fill', title: 'Habits done', value: String(s.questsDone), detail: now[0].toUpperCase() + now.slice(1) },
+    { key: 'per-day', symbol: 'chart.bar.fill', title: 'Habits a day', value: i.perDay.toFixed(1), detail: `On average, ${now}` },
+    { key: 'active', symbol: 'list.bullet', title: 'Habits you keep', value: String(i.activeHabits), detail: 'Active right now' },
+    { key: 'all-time-favorite', symbol: 'star.fill', title: 'All-time favorite', value: i.allTimeFavorite?.quest.title ?? '—', detail: i.allTimeFavorite ? `Done ${times(i.allTimeFavorite.count)}` : notYet },
+    { key: 'all-time', symbol: 'sum', title: 'Habits done, all time', value: String(i.allTimeDone), detail: 'Since you started' },
+    { key: 'strongest', symbol: 'arrow.up.circle.fill', title: 'Strongest Path', value: strong?.className ?? '—', detail: strong && s.mostConsistent ? `${strong.dimensionLabel} · ${pct(s.mostConsistent.current.rate)} done` : notYet },
+    { key: 'tending', symbol: 'leaf.fill', title: 'Path to tend', value: tending?.className ?? '—', detail: tending && s.needsTending ? `${tending.dimensionLabel} · ${pct(s.needsTending.current.rate)} done` : 'Every Path is holding up' },
+    { key: 'shown-up', symbol: 'figure.walk', title: 'Days shown up', value: String(summary.daysShownUp), detail: 'Days with at least one habit' },
+    { key: 'best-run', symbol: 'trophy.fill', title: 'Best run of days', value: dayCount(summary.showUp.best), detail: 'Your most days in a row' },
+  ];
+}
+
+/** One insight at a time; swipe either way, forever. */
+function InsightCards({ s, color }: { s: Stats; color: string }) {
+  const summary = useProgressSummary(useToday());
+  const [width, setWidth] = useState(0);
+  const cards = buildInsights(s, summary);
+  const total = cards.length * LOOPS;
+  const start = cards.length * (LOOPS / 2);
 
   return (
-    <View style={styles.patterns}>
-      {lines.length === 0 && <Text style={styles.patternLine}>Patterns show up after a few days of habits.</Text>}
-      {lines.map((l) => (
-        <Text key={l} style={styles.patternLine}>
-          • {l}
-        </Text>
-      ))}
-      {s.topHabits.length > 0 && (
-        <View style={styles.top}>
-          <Text style={styles.label}>BEST KEPT</Text>
-          {s.topHabits.map((h) => (
-            <View key={h.quest.id} style={styles.habit}>
-              <View style={[styles.dot, { backgroundColor: CLASSES[h.quest.dimension].color }]} />
-              <Text style={styles.habitTitle} numberOfLines={1}>
-                {h.quest.title}
-              </Text>
-              <Text style={styles.habitRate}>{pct(h.rate)}</Text>
-            </View>
-          ))}
-        </View>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.insightFrame}>
+      {width > 0 && (
+        <FlatList
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          data={Array.from({ length: total }, (_, n) => n)}
+          keyExtractor={(n) => String(n)}
+          initialScrollIndex={start}
+          getItemLayout={(_, n) => ({ length: width, offset: width * n, index: n })}
+          windowSize={3}
+          initialNumToRender={1}
+          maxToRenderPerBatch={2}
+          renderItem={({ item }) => {
+            const c = cards[item % cards.length];
+            return (
+              <View style={{ width }}>
+                <View style={styles.insight} accessible accessibilityLabel={`${c.title}: ${c.value}. ${c.detail}`}>
+                  <View style={styles.insightTop}>
+                    <SymbolView name={c.symbol} tintColor={color} size={16} />
+                    <Text style={styles.insightTitle}>{c.title}</Text>
+                    <View style={styles.flex} />
+                    <Text style={styles.insightCount}>
+                      {(item % cards.length) + 1}/{cards.length}
+                    </Text>
+                  </View>
+                  <Text style={styles.insightValue} numberOfLines={2} adjustsFontSizeToFit>
+                    {c.value}
+                  </Text>
+                  <Text style={styles.insightDetail} numberOfLines={1}>
+                    {c.detail}
+                  </Text>
+                </View>
+              </View>
+            );
+          }}
+        />
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  extras: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.xs,
-  },
-  tokens: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  tokenText: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14, marginLeft: spacing.xs },
+  tiles: { flexDirection: 'row', gap: spacing.sm },
+  tile: { ...windowStyle, flex: 1, alignItems: 'center', gap: 2, paddingVertical: spacing.md },
+  tileValue: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(28), fontVariant: ['tabular-nums'] },
+  tileLabel: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12 },
   card: { ...windowStyle, padding: spacing.lg, gap: spacing.md },
-  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1 },
-  section: { color: colors.textMuted, fontSize: 16, fontFamily: fonts.bold, letterSpacing: 1.2, marginTop: spacing.sm },
-  highlights: { gap: spacing.sm },
-  caption: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, textAlign: 'center' },
-  patterns: { gap: spacing.sm },
-  patternLine: { color: colors.text, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
-  top: { gap: spacing.sm, marginTop: spacing.xs },
-  habit: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  habitTitle: { flex: 1, color: colors.text, fontFamily: fonts.regular, fontSize: 15 },
-  habitRate: { color: colors.text, fontFamily: fonts.bold, fontSize: 15, fontVariant: ['tabular-nums'] },
+  caption: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
+  headline: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  rate: { fontFamily: fonts.bold, fontSize: fs(52), fontVariant: ['tabular-nums'] },
+  headlineText: { flex: 1, gap: 2 },
+  headlineTitle: { color: colors.text, fontFamily: fonts.semibold, fontSize: fs(20) },
+  insightFrame: { minHeight: 140 },
+  insight: { ...windowStyle, padding: spacing.lg, gap: spacing.sm, minHeight: 140, marginVertical: spacing.xs },
+  insightCount: { color: colors.textFaint, fontFamily: fonts.regular, fontSize: 12, fontVariant: ['tabular-nums'] },
+  flex: { flex: 1 },
+  insightTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  insightTitle: { color: colors.textMuted, fontFamily: fonts.medium, fontSize: 13 },
+  insightValue: { flex: 1, color: colors.text, fontFamily: fonts.bold, fontSize: fs(30) },
+  insightDetail: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
 });

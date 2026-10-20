@@ -42,7 +42,7 @@ import { USERNAME_RULES, extractFriendCode, founderLabel } from '@/social/userna
 import { isCharacterId } from '@/story/companions';
 import { NOT_CONFIRMED, deleteAccountOnly } from '@/store/delete-everything';
 import { useClassInfo } from '@/store/hooks';
-import { colors, fonts, spacing, theme, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, spacing, theme, windowStyle } from '@/theme';
 import { showDialog } from '@/components/dialog';
 
 const message = (e: unknown) => (e instanceof SocialError ? e.message : 'Something went wrong. Please try again.');
@@ -223,9 +223,12 @@ function FriendRow({ friend }: { friend: Profile }) {
       <View style={{ flex: 1 }}>
         <Text style={styles.friendName}>{friend.username}</Text>
         <Text style={styles.friendMeta}>
-          Lv {friend.level}
-          {friend.streak !== null ? ` · ${friend.streak}-day streak` : ''}
-          {friend.founderNumber !== null ? ` · ${founderLabel(friend.founderNumber)}` : ''}
+          {[
+            friend.streak !== null ? `${friend.streak}-day streak` : null,
+            friend.founderNumber !== null ? founderLabel(friend.founderNumber) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </Text>
       </View>
     </Pressable>
@@ -333,7 +336,6 @@ function Account({ profile, color }: { profile: Profile; color: string }) {
           <Leader id={profile.leader} scale={2} />
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.name}>{profile.username}</Text>
-            <Text style={styles.friendMeta}>Lv {profile.level}</Text>
             <FounderBadge number={profile.founderNumber} color={color} />
           </View>
         </View>
@@ -459,7 +461,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, gap: spacing.md, paddingBottom: spacing.xxl },
   block: { gap: spacing.md },
-  heading: { color: colors.text, fontFamily: fonts.bold, fontSize: 28 },
+  heading: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(28) },
   body: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
   apple: { height: 50, borderRadius: 6, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
   appleLight: { backgroundColor: '#FFFFFF' },
@@ -484,16 +486,16 @@ const styles = StyleSheet.create({
   error: { color: colors.danger },
   card: { ...windowStyle, borderWidth: 3, padding: spacing.lg, gap: spacing.sm },
   cardTop: { flexDirection: 'row', gap: spacing.lg, alignItems: 'center', marginBottom: spacing.sm },
-  name: { color: colors.text, fontFamily: fonts.bold, fontSize: 28 },
+  name: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(28) },
   badge: { alignSelf: 'flex-start', borderWidth: 2, paddingHorizontal: spacing.sm, paddingVertical: 2 },
-  badgeText: { fontFamily: fonts.bold, fontSize: 15, letterSpacing: 1 },
-  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 14, letterSpacing: 1 },
-  code: { fontFamily: fonts.bold, fontSize: 32, letterSpacing: 2 },
+  badgeText: { fontFamily: fonts.bold, fontSize: fs(15), letterSpacing: ls(1) },
+  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(14), letterSpacing: ls(1) },
+  code: { fontFamily: fonts.bold, fontSize: fs(32), letterSpacing: ls(2) },
   section: {
     color: colors.textMuted,
     fontFamily: fonts.bold,
-    fontSize: 16,
-    letterSpacing: 1.5,
+    fontSize: fs(16),
+    letterSpacing: ls(1.5),
     marginTop: spacing.lg,
   },
   addRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
@@ -507,7 +509,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   friendSprite: { width: 36, height: 48, alignItems: 'center', justifyContent: 'flex-end' },
-  friendName: { color: colors.text, fontFamily: fonts.bold, fontSize: 20 },
+  friendName: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(20) },
   friendMeta: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14 },
   divider: { height: 1, backgroundColor: colors.border, marginLeft: spacing.xxl },
 });

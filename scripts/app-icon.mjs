@@ -1,96 +1,46 @@
-// Draws the app icon, a scroll sealed in red wax stamped with an 8, on a 32×32 pixel grid
-// and writes every size the app needs into assets/images/.
+// Draws the app icon: Brannoc's head and shoulders, cut from his walker in the Other World's sprite
+// sheet (the same crop as the portrait on Home's Other World card), on the World's night sky, and
+// writes every size the app needs into assets/images/.
 // Usage: node scripts/app-icon.mjs
 
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-const N = 32;
-const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const P = {
-  bg: hex('#E6CB8E'),
-  paper: hex('#F8EACB'),
-  paper2: hex('#F0D9A7'),
-  roll: hex('#D9B878'),
-  roll2: hex('#B8935A'),
-  ink: hex('#4A3423'),
-  line: hex('#C9A96E'),
-  wax: hex('#B42318'),
-  wax2: hex('#8A1C12'),
-  wax3: hex('#D8452F'),
-  mark: hex('#F8EACB'),
-  mark2: hex('#E6CB8E'),
+
+/** One walker frame (src/world/walkers.ts WALKER_FRAME); Brannoc is row 0, facing front in column 0. */
+const FRAME = { width: 16, height: 24 };
+const ROW = 0;
+/** Head and shoulders: this many rows down from the top of his hair. */
+const ROWS = 15;
+/** The icon's grid: the portrait sits centred, a row of sky over his head, shoulders at the bottom edge. */
+const N = 18;
+/** Night Road's background, the Other World's sky. */
+const BG = [0x0b, 0x09, 0x14];
+
+const sheet = PNG.sync.read(readFileSync('assets/world/walkers.png'));
+const pixel = (x, y) => {
+  const i = ((ROW * FRAME.height + y) * sheet.width + x) * 4;
+  return sheet.data[i + 3] < 128 ? null : [sheet.data[i], sheet.data[i + 1], sheet.data[i + 2]];
 };
-const g = Array.from({ length: N }, () => Array(N).fill(P.bg));
-const rect = (x, y, w, h, c) => {
-  for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < N && j < N) g[j][i] = c;
-};
-// Scroll sheet with rolled ends top and bottom.
-rect(6, 5, 20, 22, P.paper);
-rect(6, 5, 1, 22, P.paper2);
-rect(25, 5, 1, 22, P.paper2);
-rect(4, 3, 24, 3, P.roll);
-rect(4, 5, 24, 1, P.roll2);
-rect(3, 4, 1, 1, P.roll2);
-rect(28, 4, 1, 1, P.roll2);
-rect(4, 26, 24, 3, P.roll);
-rect(4, 26, 24, 1, P.roll2);
-rect(3, 27, 1, 1, P.roll2);
-rect(28, 27, 1, 1, P.roll2);
-// Ink lines of writing.
-for (const [y, w] of [
-  [8, 14],
-  [10, 11],
-  [21, 12],
-  [23, 9],
-])
-  rect(9, y, w, 1, P.line);
-// Wax seal: an octagon.
-const sealRows = [
-  [13, 7],
-  [12, 9],
-  [11, 11],
-  [11, 11],
-  [11, 11],
-  [11, 11],
-  [11, 11],
-  [11, 11],
-  [12, 9],
-  [13, 7],
-];
-sealRows.forEach(([x, w], k) => rect(x, 11 + k, w, 1, P.wax));
-// Seal shading and drips.
-rect(12, 12, 2, 1, P.wax3);
-rect(11, 13, 1, 2, P.wax3);
-rect(20, 19, 2, 1, P.wax2);
-rect(21, 17, 1, 2, P.wax2);
-rect(14, 21, 1, 2, P.wax);
-rect(18, 21, 1, 1, P.wax);
-// An 8, for Eight Paths, pressed into the wax.
-const eight = ['.XXXXX.', 'XX...XX', 'XX...XX', '.XXXXX.', 'XX...XX', 'XX...XX', 'XX...XX', '.XXXXX.'];
-eight.forEach((row, y) =>
-  [...row].forEach((c, x) => {
-    if (c === 'X') g[12 + y][13 + x] = P.mark;
-  }),
-);
-// Pressed-in shading on the upper-left of each loop.
-g[13][13] = P.mark2;
-g[16][13] = P.mark2;
-// Ink outline around every non-background shape.
-const out = g.map((row) => row.slice());
-for (let y = 0; y < N; y++)
-  for (let x = 0; x < N; x++) {
-    if (g[y][x] !== P.bg) continue;
-    if (
-      [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ].some(([dx, dy]) => g[y + dy]?.[x + dx] && g[y + dy][x + dx] !== P.bg)
-    )
-      out[y][x] = P.ink;
+// His pixels' bounds in the frame, so the blank rows above his head and the sides don't count.
+let top = FRAME.height;
+let left = FRAME.width;
+let right = -1;
+for (let y = 0; y < FRAME.height; y++)
+  for (let x = 0; x < FRAME.width; x++) {
+    if (!pixel(x, y)) continue;
+    top = Math.min(top, y);
+    if (y < top + ROWS) {
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+    }
   }
-const isBg = (c) => c === P.bg;
+const OFF = { x: Math.floor((N - (right - left + 1)) / 2) - left, y: N - ROWS - top };
+const grid = Array.from({ length: N }, () => Array(N).fill(null));
+for (let y = top; y < top + ROWS; y++)
+  for (let x = left; x <= right; x++) {
+    const c = pixel(x, y);
+    if (c) grid[OFF.y + y][OFF.x + x] = c;
+  }
 
 /**
  * Renders the grid at `k` pixels per cell, centred on a `size` canvas.
@@ -102,12 +52,12 @@ function render(size, k, mode) {
   const off = Math.floor((size - N * k) / 2);
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
-      const gx = Math.floor((x - off) / k),
-        gy = Math.floor((y - off) / k);
-      const c = out[gy]?.[gx] ?? P.bg;
+      const gx = Math.floor((x - off) / k);
+      const gy = Math.floor((y - off) / k);
+      const c = grid[gy]?.[gx] ?? null;
       const i = (y * size + x) * 4;
-      if (mode !== 'full' && isBg(c)) continue;
-      const rgb = mode === 'mask' ? [255, 255, 255] : c;
+      if (c === null && mode !== 'full') continue;
+      const rgb = mode === 'mask' ? [255, 255, 255] : (c ?? BG);
       png.data[i] = rgb[0];
       png.data[i + 1] = rgb[1];
       png.data[i + 2] = rgb[2];
@@ -128,11 +78,12 @@ function solid(size, c) {
 }
 
 const dir = 'assets/images';
-writeFileSync(`${dir}/icon.png`, render(1024, 32, 'full'));
-writeFileSync(`${dir}/splash-icon.png`, render(1024, 32, 'art'));
+// 56 px a cell fills 1008 of the 1024 square; the night sky runs to the edges.
+writeFileSync(`${dir}/icon.png`, render(1024, 56, 'full'));
+writeFileSync(`${dir}/splash-icon.png`, render(1024, 56, 'art'));
 // Android crops adaptive icons to a circle or squircle: keep the art in the middle two thirds.
-writeFileSync(`${dir}/android-icon-foreground.png`, render(1024, 20, 'art'));
-writeFileSync(`${dir}/android-icon-background.png`, solid(1024, P.bg));
-writeFileSync(`${dir}/android-icon-monochrome.png`, render(1024, 20, 'mask'));
-writeFileSync(`${dir}/favicon.png`, render(48, 1, 'full'));
+writeFileSync(`${dir}/android-icon-foreground.png`, render(1024, 36, 'art'));
+writeFileSync(`${dir}/android-icon-background.png`, solid(1024, BG));
+writeFileSync(`${dir}/android-icon-monochrome.png`, render(1024, 36, 'mask'));
+writeFileSync(`${dir}/favicon.png`, render(48, 2, 'full'));
 console.log('Wrote the app icon and its variants.');

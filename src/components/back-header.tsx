@@ -3,7 +3,7 @@ import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { haptics } from '@/haptics';
-import { colors, fonts, spacing } from '@/theme';
+import { colors, fonts, fs, spacing } from '@/theme';
 
 /** "‹ Back" and a title, for screens pushed inside a tab. */
 export function BackHeader({ title, back = 'Back', color }: { title: string; back?: string; color: string }) {
@@ -32,6 +32,6 @@ export function BackHeader({ title, back = 'Back', color }: { title: string; bac
 const styles = StyleSheet.create({
   bar: { gap: spacing.xs },
   back: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bold, fontSize: 19 },
-  title: { color: colors.text, fontSize: 36, fontFamily: fonts.bold },
+  backText: { fontFamily: fonts.bold, fontSize: fs(19) },
+  title: { color: colors.text, fontSize: fs(36), fontFamily: fonts.bold },
 });

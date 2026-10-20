@@ -1,4 +1,4 @@
-import { router, useFocusEffect, useIsFocused } from 'expo-router';
+import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -12,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { claimMusic, playSound } from '@/audio';
+import { playSound } from '@/audio';
 import { DialogueBox, type Dialogue } from '@/components/world/dialogue-box';
 import { PauseMenu } from '@/components/world/pause-menu';
 import { WorldMapView } from '@/components/world/world-map';
@@ -25,8 +25,8 @@ import { pickData, useGameStore } from '@/store';
 import { selectKeeperFacts } from '@/store/selectors';
 import { useSession } from '@/store/session';
 import { useCollection, useObjectives, useToday } from '@/store/hooks';
-import { CLASSES, levelFromXp, overallLevelFromXp, toDateKey, type Dimension } from '@/game';
-import { fonts } from '@/theme';
+import { CLASSES, DIMENSIONS, levelFromXp, toDateKey, type Dimension } from '@/game';
+import { fonts } from '@/theme/pixel';
 import { advisedBy, brokenCocoons, cocoonAt, COCOON_WALL } from '@/world/cocoons';
 import { isTraveler, TRAVELER_FRIEND, travelerTalk } from '@/world/traveler';
 import { DOWN, LEFT, RIGHT, UP, tileAhead } from '@/world/engine';
@@ -133,7 +133,7 @@ import {
   seizeMarch,
 } from '@/world/felix-maze';
 import { useWorldHydrated, useWorldStore, type WorldPosition } from '@/world/store';
-import { chattersWithYou, partyWithYou, walkersFor, worldHero, type HeroId } from '@/world/hero';
+import { chattersWithYou, partyWithYou, walkersFor, type HeroId } from '@/world/hero';
 import { STEP_ASIDE_SECONDS, newCameo } from '@/world/step-aside';
 import { MARCH_PACE, newMarch, walkPath, type Actor } from '@/world/march';
 import { SPEED_RATE } from '@/world/speed';
@@ -142,6 +142,7 @@ import { noneLeft, practiceWarning, specialsLeft } from '@/world/specials';
 import { deedId, honor } from '@/world/honor';
 import keeperWelcome from '@/world/keeper-welcome.json';
 import { TEST_TOOLS } from '@/world/test-tools';
+import { heroAwake, useLeft, useParty } from '@/world/use-party';
 import { usePremium } from '@/premium/store';
 import { premiumEnabled } from '@/premium/config';
 import {
@@ -302,15 +303,25 @@ import { useWorldProgress } from '@/world/use-progress';
  */
 let keepSideways = false;
 
+/** Back to the habits: closes the World, which opened over Home. */
+function leaveWorld() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/');
+}
+
 /**
- * The tab opens upright on the World menu; the game turns the phone sideways
- * only once the player jumps in. Leaving the tab turns it upright again and
- * comes back to the menu next time (unless the quest board was opened over
- * the game, which keeps everything as it was).
+ * The World opens full screen from Home's hero card, straight into the game
+ * (`?play=1`), or upright on the World menu. The game turns the phone sideways
+ * only once the player jumps in. Leaving turns it upright again (unless the
+ * quest board was opened over the game, which keeps everything as it was).
  */
 function usePlaying() {
   const playing = useSession((s) => s.worldPlaying);
   const setPlaying = useCallback((worldPlaying: boolean) => useSession.setState({ worldPlaying }), []);
+  const { play } = useLocalSearchParams<{ play?: string }>();
+  useEffect(() => {
+    if (play === '1') setPlaying(true);
+  }, [play, setPlaying]);
   // The Keeper's first question is asked upright; the game turns sideways once it's answered.
   const sideways = useGameStore((s) => playing && heroAwake(s));
   const focused = useIsFocused();
@@ -323,9 +334,7 @@ function usePlaying() {
   useFocusEffect(
     useCallback(() => {
       keepSideways = false;
-      const releaseMusic = claimMusic('world');
       return () => {
-        releaseMusic();
         if (keepSideways) return;
         ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
         setPlaying(false);
@@ -403,7 +412,7 @@ export default function WorldScreen() {
     <View style={styles.root}>
       {/* Chosen, but still asleep until the first habit: the menu says so. */}
       {!playing || (origin && !awake) ? (
-        <WorldHub onPlay={() => setPlaying(true)} />
+        <WorldHub onPlay={() => setPlaying(true)} onClose={leaveWorld} />
       ) : !origin ? (
         <HeroSelect onChoose={chooseHero} />
       ) : width < height ? null : (
@@ -449,45 +458,6 @@ class RoomGuard extends Component<{ children: ReactNode; onFail: () => void }, {
   render() {
     return this.state.failed ? null : this.props.children;
   }
-}
-
-/**
- * One character walks the World: the party member picked from their sheet on
- * the Today screen (worldHero falls back to your class's companion if met, else Brannoc).
- */
-function useParty(): HeroId[] {
-  const picked = useWorldStore((s) => s.hero);
-  const party = useGameStore((s) => s.party);
-  const classDimension = useGameStore((s) => s.player?.classDimension ?? 'physical');
-  const owned = useGameStore((s) => s.owned);
-  const origin = useGameStore((s) => s.player?.origin);
-  const gone = useLeft();
-  // the core eight walk with you once met in this run of the story (hero.ts)
-  const metHere = useWorldStore((s) => s.flags.filter((f) => f.startsWith('met:')).join(','));
-  return useMemo(
-    () => [worldHero(picked, party, classDimension, owned, origin, gone, metHere.split(','))],
-    [picked, party, classDimension, owned, origin, gone, metHere],
-  );
-}
-
-/**
- * The `left:<id>` flags of anyone who went home when the party split, so they
- * no longer walk. Read as one string, so other flags don't re-pick who walks.
- */
-function useLeft(): string[] {
-  const left = useWorldStore((s) => s.flags.filter((f) => f.startsWith('left:')).join(','));
-  return useMemo(() => (left ? left.split(',') : []), [left]);
-}
-
-/**
- * The hero the player woke as is up and about: chosen (the Keeper's question)
- * and woken by a first habit. An old save (owned null) has everyone already.
- */
-function heroAwake(s: { player: { origin?: CharacterId } | null; owned: Owned | null }): boolean {
-  // test builds: awake without a real habit (test-tools.ts)
-  if (TEST_TOOLS && useSession.getState().testLevels) return true;
-  const origin = s.player?.origin;
-  return !!origin && (s.owned === null || (s.owned[origin] ?? 0) > 0);
 }
 
 /**
@@ -1193,8 +1163,8 @@ function World({
   // How the walking character fights: their Path's attack, harder the more real habits they have.
   const heroPath = COMPANIONS[hero].dimension;
   // Hearts belong to the whole party, not whoever's walking (author, Oct 4, 2026): heart pieces, and
-  // your overall level from every habit.
-  const partyLevel = overallLevelFromXp(xp.total).level;
+  // the party's average Path level from every habit.
+  const partyLevel = DIMENSIONS.reduce((sum, d) => sum + levelFromXp(xp.byPath[d] ?? 0).level, 0) / DIMENSIONS.length;
   const hearts = pieceHearts + levelHearts(partyLevel);
   // Picking the fight back up after a switch: your hearts as they were, each enemy with the same share
   // of it left, in the new character's hits.
@@ -3049,8 +3019,9 @@ function World({
             onMenu();
           }}
           onLeave={() => {
+            save();
             setPaused(false);
-            router.navigate('/');
+            leaveWorld();
           }}
           party={walkers}
           hero={hero}
@@ -3665,7 +3636,7 @@ function useAct(
         }
       } else
         setDialogue({
-          lines: [...(map.examine.Q ?? []), `Season 1 ends at Overall Lv ${FINAL_GOAL.level}. ${howToProgress(s)}`],
+          lines: [...(map.examine.Q ?? []), `Season 1 ends with ${describeRequirement(FINAL_GOAL).replace(/^Every/, 'every')}. ${howToProgress(s)}`],
         });
       return;
     }
@@ -3843,7 +3814,7 @@ function useAct(
             ? [`${exit.label}. It won't budge.`, s.hint]
             : [
                 `${exit.label}. It won't budge. Not yet.`,
-                `It needs ${describeRequirement(exit.needs)}. You're Lv ${s.have}.`,
+                `It needs ${describeRequirement(exit.needs)}. ${exit.needs.kind === 'paths' ? `You have ${s.have} of ${s.need}` : `You're Lv ${s.have}`}.`,
                 howToProgress(s),
               ],
       });

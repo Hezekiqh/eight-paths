@@ -2,9 +2,14 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { haptics } from '@/haptics';
-import { FRAME, colors, fonts, spacing } from '@/theme';
+import { MODERN, PIXEL_FRAME as FRAME, colors as themeColors, fonts, spacing } from '@/theme';
+import { THEMES } from '@/theme/palettes';
+
 import { TALKED, type LoreEntry } from '@/world/lore';
 import { TALE, taleProgress, toldBy, type Chapter } from '@/world/tale';
+
+/** Always parchment: under Calm the scroll keeps the Scroll theme's paper and ink. */
+const colors = MODERN ? THEMES.scroll.colors : themeColors;
 
 /**
  * The World menu's lore: the story of the Kingdom on a scroll. Tap the rolled

@@ -254,8 +254,7 @@ export function planReminders(input: ReminderInput): PlannedReminder[] {
     // The last call.
     const lastCallAhead = k > 0 || input.minutesNow < LAST_CALL_MINUTES;
     if (atRisk && lastCallFits && lastCallAhead) {
-      // c5 says no rest tokens are left, so only when that's true.
-      const picked = pickLine('lastCall', daySeed, { name: input.name, streak: input.streak }, choice, undefined, tokens > 0 ? ['c5'] : []);
+      const picked = pickLine('lastCall', daySeed, { name: input.name, streak: input.streak }, choice);
       if (picked) {
         plans.push({
           date,

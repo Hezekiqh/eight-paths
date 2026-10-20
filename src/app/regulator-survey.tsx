@@ -11,7 +11,7 @@ import { haptics } from '@/haptics';
 import { useTrackedStimuli } from '@/regulator/hooks';
 import { allStimuli, useRegulator } from '@/regulator/store';
 import { useToday } from '@/store/hooks';
-import { FRAME, colors, fonts, spacing, windowStyle } from '@/theme';
+import { FRAME, colors, fonts, fs, ls, spacing, windowStyle } from '@/theme';
 
 const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -154,9 +154,9 @@ const styles = StyleSheet.create({
   },
   headerSpacer: { width: 40 },
   cancel: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 17 },
-  title: { color: colors.text, fontSize: 22, fontFamily: fonts.bold },
+  title: { color: colors.text, fontSize: fs(22), fontFamily: fonts.bold },
   content: { padding: spacing.lg, gap: spacing.sm },
-  question: { color: colors.text, fontFamily: fonts.bold, fontSize: 26 },
+  question: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(26) },
   hint: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
   row: { ...windowStyle },
   rowMain: {
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   name: { flex: 1, color: colors.text, fontFamily: fonts.regular, fontSize: 17 },
   pill: { minWidth: 52, paddingVertical: 4, alignItems: 'center', borderWidth: 2, borderColor: colors.frame },
   pillNo: { backgroundColor: colors.cardRaised, borderColor: colors.border },
-  pillText: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 17, letterSpacing: 1 },
+  pillText: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(17), letterSpacing: ls(1) },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -186,18 +186,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepText: { color: colors.text, fontFamily: fonts.bold, fontSize: 24 },
+  stepText: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(24) },
   count: {
     color: colors.text,
     fontFamily: fonts.bold,
-    fontSize: 24,
+    fontSize: fs(24),
     minWidth: 32,
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
   },
   footer: { padding: spacing.lg },
   result: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.xl },
-  resultLabel: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 18, letterSpacing: 2 },
-  resultBig: { fontFamily: fonts.bold, fontSize: 64, fontVariant: ['tabular-nums'] },
+  resultLabel: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(18), letterSpacing: ls(2) },
+  resultBig: { fontFamily: fonts.bold, fontSize: fs(64), fontVariant: ['tabular-nums'] },
   afterword: { color: colors.text, fontFamily: fonts.regular, fontSize: 17, lineHeight: 24, textAlign: 'center' },
 });

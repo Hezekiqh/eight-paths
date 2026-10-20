@@ -8,7 +8,7 @@ import { resyncRemindersNow } from '@/notifications';
 import { EMPTY_STATS } from '@/notifications/stats-rules';
 import { useKeeperStats } from '@/notifications/stats-store';
 import { useClassInfo } from '@/store/hooks';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, spacing, windowStyle } from '@/theme';
 
 const TEXT = new Map(KEEPER_LINES.map((l) => [l.id, l.text]));
 
@@ -116,16 +116,16 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
-  title: { color: colors.text, fontFamily: fonts.bold, fontSize: 22 },
-  done: { fontFamily: fonts.bold, fontSize: 22 },
+  title: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(22) },
+  done: { fontFamily: fonts.bold, fontSize: fs(22) },
   content: { padding: spacing.xl, gap: spacing.lg },
   body: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
-  section: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 16, letterSpacing: 1 },
+  section: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(16), letterSpacing: ls(1) },
   table: { ...windowStyle, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  head: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 14 },
-  id: { flex: 1, color: colors.text, fontFamily: fonts.bold, fontSize: 15 },
+  head: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(14) },
+  id: { flex: 1, color: colors.text, fontFamily: fonts.bold, fontSize: fs(15) },
   cell: { flex: 1, color: colors.text, fontFamily: fonts.regular, fontSize: 15, textAlign: 'right' },
   call: { paddingVertical: spacing.sm, gap: 2 },
   meta: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },

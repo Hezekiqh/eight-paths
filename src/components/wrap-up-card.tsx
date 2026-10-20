@@ -3,7 +3,7 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import type { ClassInfo } from '@/game';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, spacing, windowStyle } from '@/theme';
 
 type Props = {
   visible: boolean;
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     alignItems: 'center',
   },
-  title: { color: colors.text, fontSize: 29, fontFamily: fonts.bold, textAlign: 'center' },
+  title: { color: colors.text, fontSize: fs(29), fontFamily: fonts.bold, textAlign: 'center' },
   body: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, textAlign: 'center' },
   button: { alignSelf: 'stretch', marginTop: spacing.sm },
 });

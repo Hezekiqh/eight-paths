@@ -14,6 +14,7 @@ import {
   DAILY,
   FREE_HABIT_LIMIT,
   WEEKDAYS,
+  WELLNESS,
   atHabitLimit,
   scheduleKind,
   type Dimension,
@@ -23,7 +24,7 @@ import { premiumEnabled } from '@/premium/config';
 import { usePremium } from '@/premium/store';
 import { useGameStore } from '@/store';
 import { usePlayer, useQuest } from '@/store/hooks';
-import { colors, fonts, radius, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, radius, spacing, windowStyle } from '@/theme';
 import { showDialog } from '@/components/dialog';
 
 const SCHEDULES = [
@@ -124,9 +125,10 @@ export default function QuestEditor() {
         />
 
         <View ref={pathsRef} collapsable={false} style={styles.paths}>
-          <Text style={styles.label}>Class</Text>
-          <ClassChips value={dimension} onChange={(d) => d && setDimension(d)} />
-          <Text style={styles.hint}>{info.growth}</Text>
+          {/* In the Keeper's tour the eight are the elements of wellness; classes come later. */}
+          <Text style={styles.label}>{tour ? 'The 8 elements of wellness' : 'Class'}</Text>
+          <ClassChips value={dimension} onChange={(d) => d && setDimension(d)} wellness={!!tour} />
+          <Text style={styles.hint}>{tour ? WELLNESS[dimension] : info.growth}</Text>
         </View>
 
         <Text style={styles.label}>Repeat</Text>
@@ -166,7 +168,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, gap: spacing.md, paddingBottom: spacing.xxl * 2 },
   paths: { gap: spacing.md },
-  label: { color: colors.textMuted, fontSize: 16, fontFamily: fonts.bold, letterSpacing: 1.2, marginTop: spacing.sm },
+  label: { color: colors.textMuted, fontSize: fs(16), fontFamily: fonts.bold, letterSpacing: ls(1.2), marginTop: spacing.sm },
   input: {
     ...windowStyle,
     color: colors.text,
@@ -185,7 +187,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dayText: { color: colors.text, fontSize: 20, fontFamily: fonts.bold },
+  dayText: { color: colors.text, fontSize: fs(20), fontFamily: fonts.bold },
   archive: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -194,5 +196,5 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
     paddingVertical: spacing.md,
   },
-  archiveText: { color: colors.textMuted, fontSize: 20, fontFamily: fonts.semibold },
+  archiveText: { color: colors.textMuted, fontSize: fs(20), fontFamily: fonts.semibold },
 });

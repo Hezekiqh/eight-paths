@@ -12,17 +12,20 @@ describe('levelling up in the World', () => {
     expect(rangeFor(sword, 200)).toBeCloseTo(sword.range * 1.3);
   });
 
-  it('adds a heart at Lv 5, then every 10 levels, up to five', () => {
-    expect(levelHearts(4)).toBe(0);
+  it("adds hearts by the party's average Path level: one at the start, two at Lv 7, then every 3 levels, up to five", () => {
     expect(levelHearts(5)).toBe(1);
-    expect(levelHearts(14)).toBe(1);
-    expect(levelHearts(15)).toBe(2);
+    expect(levelHearts(6.9)).toBe(1);
+    expect(levelHearts(7)).toBe(2);
+    expect(levelHearts(9)).toBe(2);
+    expect(levelHearts(10)).toBe(3);
+    expect(levelHearts(13)).toBe(4);
+    expect(levelHearts(16)).toBe(5);
     expect(levelHearts(500)).toBe(5);
   });
 
   it('says what each level brings', () => {
     expect(levelPerks('brannoc', 6, 7)).toEqual(['Attack range increased!']);
-    // hearts are the whole party's now (overall level), not one character's
+    // hearts are the whole party's now (its average Path level), not one character's
     expect(levelPerks('brannoc', 4, 5)).toEqual([]);
     expect(levelPerks('brannoc', 9, 10)).toEqual(['New move learned: Sweetheart Swing!', 'Attack range increased!']);
     expect(levelPerks('brannoc', 60, 61)).toEqual([]);

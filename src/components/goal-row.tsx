@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CLASSES, daysBetween, type Goal } from '@/game';
 import { GOAL_XP } from '@/store/rewards';
 import { haptics } from '@/haptics';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, spacing, windowStyle } from '@/theme';
 
 function describeDue(dueDate: string, today: string): string {
   const days = daysBetween(today, dueDate);
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   row: { ...windowStyle, flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
   done: { opacity: 0.55 },
   body: { flex: 1, gap: 2 },
-  title: { color: colors.text, fontFamily: fonts.bold, fontSize: 21 },
+  title: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(21) },
   titleDone: { textDecorationLine: 'line-through' },
   detail: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
 });

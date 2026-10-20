@@ -10,7 +10,7 @@ import { CLASSES, addDays, toDateKey, type Dimension } from '@/game';
 import { useGameStore } from '@/store';
 import { useGoals, useToday } from '@/store/hooks';
 import { GOAL_XP } from '@/store/rewards';
-import { colors, fonts, spacing, windowStyle, theme } from '@/theme';
+import { colors, fonts, fs, ls, spacing, theme, windowStyle } from '@/theme';
 import { showDialog } from '@/components/dialog';
 
 const keyToDate = (key: string) => {
@@ -120,7 +120,7 @@ export default function GoalEditor() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, gap: spacing.md, paddingBottom: spacing.xxl * 2 },
-  label: { color: colors.textMuted, fontSize: 16, fontFamily: fonts.bold, letterSpacing: 1.2, marginTop: spacing.sm },
+  label: { color: colors.textMuted, fontSize: fs(16), fontFamily: fonts.bold, letterSpacing: ls(1.2), marginTop: spacing.sm },
   input: { ...windowStyle, color: colors.text, fontFamily: fonts.regular, fontSize: 17, padding: spacing.lg },
   hint: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
   dueRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -132,5 +132,5 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
     paddingVertical: spacing.md,
   },
-  deleteText: { color: colors.danger, fontSize: 20, fontFamily: fonts.semibold },
+  deleteText: { color: colors.danger, fontSize: fs(20), fontFamily: fonts.semibold },
 });

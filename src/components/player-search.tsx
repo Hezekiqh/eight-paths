@@ -5,7 +5,7 @@ import { Button } from '@/components/button';
 import { haptics } from '@/haptics';
 import { addFriendById, searchPlayers, type FoundPlayer } from '@/social/api';
 import { founderLabel } from '@/social/username';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, spacing, windowStyle } from '@/theme';
 
 /**
  * Find players by username: type two or more letters and matching players
@@ -109,6 +109,6 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   last: { borderBottomWidth: 0 },
-  name: { color: colors.text, fontFamily: fonts.bold, fontSize: 19 },
-  friend: { fontFamily: fonts.bold, fontSize: 16 },
+  name: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(19) },
+  friend: { fontFamily: fonts.bold, fontSize: fs(16) },
 });

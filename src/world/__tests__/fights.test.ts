@@ -58,7 +58,7 @@ export function fight(id: MapId, path: Dimension, level: number, won: string[] =
     bossY: by,
     throws: plush,
     drowsy: plush ? drowsyRate(level) : 0,
-    // the party's hearts: five, and one more from Lv 5 (everyone's overall level starts there), more later
+    // the party's hearts: five, and one more from the start (every Path starts at Lv 5), more from Lv 7 on
     maxHp: HEARTS + levelHearts(level),
     // FIGHT_NO_SPECIAL=1: today's special move already spent (one a day, specials.ts)
     specialReady: !process.env.FIGHT_NO_SPECIAL,

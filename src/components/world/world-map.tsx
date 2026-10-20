@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Segmented } from '@/components/segmented';
 import { haptics } from '@/haptics';
-import { colors, fonts, spacing } from '@/theme';
+import { colors, fonts, spacing } from '@/theme/pixel';
 import { MAPS, TILE, type MapId, type WorldMap } from '@/world/maps';
 import { nextGoal, tileBox, type Goal } from '@/world/guide';
 import { EXITS } from '@/world/progress';
@@ -162,7 +162,7 @@ export function WorldMapView({ map, you, discovered, width, height, swap, onClos
       <View style={[styles.header, { paddingLeft: left, paddingRight: right }]}>
         <Text style={styles.title}>MAP</Text>
         <View style={styles.zoom}>
-          <Segmented options={ZOOMS} value={zoom} onChange={setZoom} color={colors.accent} />
+          <Segmented options={ZOOMS} value={zoom} onChange={setZoom} color={colors.accent} look="pixel" />
         </View>
         <Pressable
           accessibilityRole="button"

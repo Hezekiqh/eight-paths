@@ -1,7 +1,7 @@
 import { Canvas, FilterMode, Group, Image, MipmapMode, rect, useImage } from '@shopify/react-native-skia';
 import { StyleSheet, View } from 'react-native';
 
-import { colors } from '@/theme';
+import { colors } from '@/theme/pixel';
 import { WALKER_FRAME, WALKER_ROWS, type WalkerId } from '@/world/walkers';
 
 const NEAREST = { filter: FilterMode.Nearest, mipmap: MipmapMode.None };

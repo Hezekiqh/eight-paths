@@ -32,11 +32,12 @@ describe('radarData', () => {
     expect(r.current.physical).toBe(1);
   });
 
-  it('draws the previous window as a ghost', () => {
-    const cs = [done(today), done('2026-09-20'), done('2026-09-19', 'social'), done('2026-09-12', 'social')];
+  it('draws Week on its own: no ghost, and the week before never sets the ring', () => {
+    const cs = [done(today), done('2026-09-20'), ...Array.from({ length: 9 }, () => done('2026-09-19', 'social'))];
     const r = radarData(cs, 'week', today);
     expect(r.xp.physical).toBe(20); // 20th–26th window
-    expect(r.ghost?.social).toBeCloseTo(10 / 70); // 13th–19th window
+    expect(r.ghost).toBeNull();
+    expect(r.outerRingXp).toBe(70); // 90 XP the week before is ignored
   });
 
   it('uses 30-day windows and a 300 XP ring for Month', () => {

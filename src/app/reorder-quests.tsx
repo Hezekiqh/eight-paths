@@ -18,7 +18,7 @@ import type { QuestSort } from '@/game';
 import { useGameStore } from '@/store';
 import { useClassInfo, useToday, useTodayQuests } from '@/store/hooks';
 import { selectTodayQuests, type QuestView } from '@/store/selectors';
-import { colors, fonts, radius, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, radius, spacing, windowStyle } from '@/theme';
 
 const ROW = 64;
 
@@ -215,10 +215,10 @@ export default function ReorderQuestsScreen() {
 
 const styles = StyleSheet.create({
   tip: { color: colors.textFaint, fontFamily: fonts.regular, fontSize: 13 },
-  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 14, letterSpacing: 1 },
+  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(14), letterSpacing: ls(1) },
   about: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
   toggle: { ...windowStyle, flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-  toggleTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 17 },
+  toggleTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(17) },
   row: {
     position: 'absolute',
     left: 0,
@@ -234,8 +234,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
   },
   body: { flex: 1 },
-  path: { fontSize: 12, fontFamily: fonts.bold, letterSpacing: 1.2 },
-  title: { color: colors.text, fontSize: 19, fontFamily: fonts.semibold },
+  path: { fontSize: fs(12), fontFamily: fonts.bold, letterSpacing: ls(1.2) },
+  title: { color: colors.text, fontSize: fs(19), fontFamily: fonts.semibold },
   done: { paddingHorizontal: spacing.md, height: 36, borderRadius: radius.pill, justifyContent: 'center' },
-  doneText: { color: colors.background, fontFamily: fonts.bold, fontSize: 16 },
+  doneText: { color: colors.background, fontFamily: fonts.bold, fontSize: fs(16) },
 });

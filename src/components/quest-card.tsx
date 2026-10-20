@@ -2,7 +2,7 @@ import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { QuestView } from '@/store/selectors';
-import { FRAME, colors, fonts, radius, spacing, windowStyle } from '@/theme';
+import { FRAME, colors, fonts, fs, ls, radius, spacing, windowStyle } from '@/theme';
 
 type Props = {
   view: QuestView;
@@ -64,9 +64,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   body: { flex: 1, gap: 2 },
-  path: { fontSize: 13, fontFamily: fonts.bold, letterSpacing: 1.2 },
-  pinned: { fontSize: 14, fontFamily: fonts.bold, letterSpacing: 1 },
-  title: { color: colors.text, fontSize: 22, fontFamily: fonts.semibold },
+  path: { fontSize: fs(13), fontFamily: fonts.bold, letterSpacing: ls(1.2) },
+  pinned: { fontSize: fs(14), fontFamily: fonts.bold, letterSpacing: ls(1) },
+  title: { color: colors.text, fontSize: fs(22), fontFamily: fonts.semibold },
   done: { color: colors.textMuted, textDecorationLine: 'line-through' },
   meta: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
 });

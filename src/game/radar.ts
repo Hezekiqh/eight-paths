@@ -29,9 +29,11 @@ function normalise(xp: Record<Dimension, number>, max: number) {
 }
 
 /**
- * Week and Month are rolling windows ending today, drawn against the previous
- * window of the same length. All-time shows each dimension's share of XP,
- * scaled so the largest share touches the ring; with no XP it's an even octagon.
+ * Week and Month are rolling windows ending today. Month is drawn against the
+ * 30 days before it (the dashed ghost); Week stands alone, since a second
+ * dashed shape on a week of habits read as noise. All-time shows each
+ * dimension's share of XP, scaled so the largest share touches the ring; with
+ * no XP it's an even octagon.
  */
 export function radarData(completions: Completion[], filter: RadarFilter, today: string): RadarData {
   if (filter === 'all') {
@@ -51,16 +53,17 @@ export function radarData(completions: Completion[], filter: RadarFilter, today:
   const prevStart = addDays(prevEnd, -(days - 1));
 
   const xp = xpByDimension(inWindow(completions, start, today));
+  const compare = filter === 'month';
   const prevXp = xpByDimension(inWindow(completions, prevStart, prevEnd));
   const outerRingXp = Math.max(
     MIN_OUTER_RING_XP[filter],
     ...DIMENSIONS.map((d) => xp[d]),
-    ...DIMENSIONS.map((d) => prevXp[d]),
+    ...(compare ? DIMENSIONS.map((d) => prevXp[d]) : []),
   );
 
   return {
     current: normalise(xp, outerRingXp),
-    ghost: normalise(prevXp, outerRingXp),
+    ghost: compare ? normalise(prevXp, outerRingXp) : null,
     outerRingXp,
     xp,
   };

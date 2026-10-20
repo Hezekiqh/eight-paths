@@ -9,7 +9,7 @@ import type { HeroId } from '@/world/hero';
 import { nextGoal } from '@/world/guide';
 import { openNotices } from '@/world/notices';
 import { useWorldStore } from '@/world/store';
-import { classColors, colors, fonts, spacing } from '@/theme';
+import { classColors, colors, fonts, spacing } from '@/theme/pixel';
 import type { MapId } from '@/world/maps';
 import { EXITS, howToProgress, requirementLabel, standing } from '@/world/progress';
 
@@ -46,7 +46,7 @@ export function ObjectivesPanel({ map, hero, onOpenBoard }: Props) {
   }, [noticed, xp, party, owned, collection, hero, map]);
   // The road onward first, then any hard-to-reach places.
   const exits = EXITS.filter((e) => e.from === map && !e.back).sort(
-    (a, b) => Number(b.needs.kind === 'overall') - Number(a.needs.kind === 'overall'),
+    (a, b) => Number(b.needs.kind === 'paths') - Number(a.needs.kind === 'paths'),
   );
 
   return (

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PixelIcon } from '@/components/pixel-icon';
 import { haptics } from '@/haptics';
 import { useSurveyDue } from '@/regulator/hooks';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, spacing, windowStyle } from '@/theme';
 
 /** On Today, while yesterday's Dopamine Regulator check-in is still to answer. */
 export function SurveyPrompt({ today }: { today: string }) {
@@ -39,6 +39,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   text: { flex: 1, gap: 2 },
-  title: { color: colors.text, fontSize: 21, fontFamily: fonts.semibold },
+  title: { color: colors.text, fontSize: fs(21), fontFamily: fonts.semibold },
   subtitle: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
 });

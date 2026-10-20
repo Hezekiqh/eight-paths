@@ -1,4 +1,4 @@
-import { emptyDimensionRecord } from '@/game';
+import { DIMENSIONS, emptyDimensionRecord } from '@/game';
 
 import { addLore, cleanLore, loreId, type LoreEntry } from '../lore';
 import { FINAL_GOAL, howToProgress, standing } from '../progress';
@@ -33,19 +33,32 @@ describe('the lore journal', () => {
   });
 });
 
-describe('the last seal (overall Lv 15, like the castle)', () => {
-  const totals = (total: number) => ({ total, byPath: { ...zero, physical: total } });
+describe('the last seal (every Path at Lv 7, like the castle)', () => {
+  /** XP that puts one Path at `level`: 10 XP a habit, Lv 6 after 1, Lv 7 after 3. */
+  const xpFor = (level: number) => ({ 5: 0, 6: 10, 7: 30, 8: 60 })[level] ?? 0;
+  const totals = (levels: number[]) => {
+    const byPath = { ...zero };
+    DIMENSIONS.forEach((d, i) => (byPath[d] = xpFor(levels[i] ?? 5)));
+    return { total: Object.values(byPath).reduce((a, b) => a + b, 0), byPath };
+  };
 
-  it('counts every habit, whatever the Path', () => {
-    const start = standing(FINAL_GOAL, totals(0));
-    expect(start).toMatchObject({ met: false, have: 5, need: 15, className: null });
-    expect(start.habitsLeft).toBe(20);
-    expect(howToProgress(start)).toContain('Any habit counts');
+  it('counts the Paths at Lv 7, any of them, and the habits on the closest', () => {
+    const start = standing(FINAL_GOAL, totals([]));
+    expect(start).toMatchObject({ met: false, have: 0, need: 8, className: null });
+    expect(start.habitsLeft).toBe(24);
+    expect(howToProgress(start)).toBe('Finish about 24 more habits, on the Paths closest to it.');
+    // one Path far ahead doesn't carry the rest
+    expect(standing(FINAL_GOAL, { total: 2000, byPath: { ...zero, physical: 2000 } })).toMatchObject({
+      met: false,
+      have: 1,
+      habitsLeft: 21,
+    });
   });
 
-  it('is met at Overall Lv 15', () => {
-    expect(standing(FINAL_GOAL, totals(190))).toMatchObject({ met: false });
-    expect(standing(FINAL_GOAL, totals(200))).toMatchObject({ met: true, habitsLeft: 0, fraction: 1 });
+  it('is met only when all eight Paths reach Lv 7', () => {
+    expect(standing(FINAL_GOAL, totals([7, 7, 7, 7, 7, 7, 7, 6]))).toMatchObject({ met: false, have: 7, habitsLeft: 2 });
+    expect(standing(FINAL_GOAL, totals([7, 7, 7, 7, 7, 7, 7, 7]))).toMatchObject({ met: true, habitsLeft: 0, fraction: 1 });
+    expect(standing(FINAL_GOAL, totals([8, 8, 8, 8, 8, 8, 8, 7]))).toMatchObject({ met: true });
   });
 });
 

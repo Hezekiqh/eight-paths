@@ -12,7 +12,7 @@ import { CLASSES } from '@/game';
 import { useGameStore } from '@/store';
 import { useCollection } from '@/store/hooks';
 import { DEFAULT_PARTY, KIND_LABEL, RARITY_TIERS, REALMS, formatNumber, isCharacterId } from '@/story/companions';
-import { colors, fonts, radius, spacing } from '@/theme';
+import { colors, fonts, fs, ls, radius, spacing } from '@/theme';
 import { useSocial, type CharacterStat } from '@/social/store';
 import { isWalker, worldHero } from '@/world/hero';
 import { whereToMeet } from '@/world/meet';
@@ -186,19 +186,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardRaised,
   },
   titles: { flex: 1, gap: 2 },
-  number: { fontFamily: fonts.bold, fontSize: 16, fontVariant: ['tabular-nums'] },
-  name: { color: colors.text, fontSize: 36, fontFamily: fonts.bold },
+  number: { fontFamily: fonts.bold, fontSize: fs(16), fontVariant: ['tabular-nums'] },
+  name: { color: colors.text, fontSize: fs(36), fontFamily: fonts.bold },
   fullName: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14 },
-  className: { fontSize: 20, fontFamily: fonts.bold },
+  className: { fontSize: fs(20), fontFamily: fonts.bold },
   realm: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
   level: { gap: 6 },
   moves: { gap: 4 },
-  movesTitle: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1 },
+  movesTitle: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(13), letterSpacing: ls(1) },
   move: { color: colors.text, fontSize: 15, lineHeight: 21 },
   moveLocked: { color: colors.textFaint },
   moveName: { fontFamily: fonts.bold },
   levelTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  levelText: { color: colors.text, fontSize: 22, fontFamily: fonts.bold },
+  levelText: { color: colors.text, fontSize: fs(22), fontFamily: fonts.bold },
   xpText: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, fontVariant: ['tabular-nums'] },
   bio: { color: colors.text, fontFamily: fonts.dialogue, fontSize: 16, lineHeight: 24 },
   lore: { gap: spacing.md },

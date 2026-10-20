@@ -5,6 +5,7 @@ import {
   TUTORIAL_QUEST_ID,
   addDays,
   completionFor,
+  dailyTally,
   monthName,
   monthOf,
   monthWeeks,
@@ -190,6 +191,8 @@ export type CalendarDay = {
   /** Day of the month, 1–31. */
   day: number;
   count: number;
+  /** Share of what was due that day that got done; null when nothing was due. */
+  rate: number | null;
   rest: boolean;
   /** After today, or before the game started: nothing could happen then. */
   outside: boolean;
@@ -208,11 +211,14 @@ export type CalendarMonth = {
   currentMonth: string;
 };
 
+const rateOf = (t: { done: number; due: number } | undefined) => (t && t.due > 0 ? Math.min(1, t.done / t.due) : null);
+
 export function selectCalendar(data: GameData, month: string, today: string): CalendarMonth {
   const counts = new Map<string, number>();
   for (const c of data.completions) counts.set(c.date, (counts.get(c.date) ?? 0) + 1);
   const rest = restDaySet(data.restDays);
   const since = data.completions.reduce((min, c) => (c.date < min ? c.date : min), data.player?.onboardedAt ?? today);
+  const tally = dailyTally(data.quests, data.completions, data.restDays, since, today);
   const weeks = monthWeeks(month).map((week) =>
     week.map((date) =>
       date
@@ -220,6 +226,7 @@ export function selectCalendar(data: GameData, month: string, today: string): Ca
             date,
             day: Number(date.slice(8)),
             count: counts.get(date) ?? 0,
+            rate: rateOf(tally.get(date)),
             rest: rest.has(date),
             outside: date > today || date < since,
           }

@@ -3,17 +3,19 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CLASSES, DIMENSIONS, type Dimension } from '@/game';
 import { haptics } from '@/haptics';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, spacing, windowStyle } from '@/theme';
 
 type Props = {
   value: Dimension | undefined;
   onChange: (dimension: Dimension | undefined) => void;
   /** Tapping the picked class again clears it. */
   optional?: boolean;
+  /** Name each chip by its element of wellness (Physical, Financial...) instead of its class. */
+  wellness?: boolean;
 };
 
 /** The eight classes as wrapping chips, for picking a quest's or goal's Path. */
-export function ClassChips({ value, onChange, optional = false }: Props) {
+export function ClassChips({ value, onChange, optional = false, wellness = false }: Props) {
   return (
     <View style={styles.chips}>
       {DIMENSIONS.map((d) => {
@@ -30,7 +32,7 @@ export function ClassChips({ value, onChange, optional = false }: Props) {
             }}
             style={[styles.chip, selected && { borderColor: c.color, backgroundColor: colors.cardRaised }]}>
             <SymbolView name={c.symbol} tintColor={c.color} size={18} />
-            <Text style={[styles.chipText, selected && { color: c.color }]}>{c.className}</Text>
+            <Text style={[styles.chipText, selected && { color: c.color }]}>{wellness ? c.dimensionLabel : c.className}</Text>
           </Pressable>
         );
       })}
@@ -48,5 +50,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     ...windowStyle,
   },
-  chipText: { color: colors.text, fontSize: 20, fontFamily: fonts.semibold },
+  chipText: { color: colors.text, fontSize: fs(20), fontFamily: fonts.semibold },
 });

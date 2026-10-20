@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { NoteBox } from '@/components/note-box';
 import type { ClassInfo } from '@/game';
-import { colors, fonts, radius, spacing } from '@/theme';
+import { colors, fonts, fs, radius, spacing } from '@/theme';
 
 type Props = { info: ClassInfo; compact?: boolean };
 
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardRaised,
   },
   titles: { flex: 1, gap: 2 },
-  className: { fontSize: 36, fontFamily: fonts.bold },
+  className: { fontSize: fs(36), fontFamily: fonts.bold },
   classNameCompact: { fontSize: 29 },
   epithet: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14, fontStyle: 'italic', letterSpacing: 0.3 },
   lore: { color: colors.text, fontFamily: fonts.regular, fontSize: 16, lineHeight: 23 },

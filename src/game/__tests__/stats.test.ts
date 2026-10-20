@@ -39,12 +39,12 @@ describe('the Stats tab', () => {
     expect(week.needsTending?.dimension).toBe('social');
   });
 
-  it('cuts the week into 7 days, the month into 5 slices and the year into 12 months', () => {
+  it('cuts the week into 7 days, the month into 30 days and the year into 12 months', () => {
     expect(week.timeline.map((b) => b.label)).toEqual(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
     const month = slices('month', addDays(today, -29), today);
-    expect(month).toHaveLength(5);
-    expect(month[0].from).toBe(addDays(today, -29));
-    expect(month[4].to).toBe(today);
+    expect(month).toHaveLength(30);
+    expect(month[0]).toMatchObject({ from: addDays(today, -29), to: addDays(today, -29) });
+    expect(month[29]).toMatchObject({ from: today, to: today });
     const year = slices('year', addDays(today, -364), today);
     expect(year.map((s) => s.label)).toEqual(['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct']);
     expect(year[11]).toEqual({ label: 'Oct', from: '2026-10-01', to: today });

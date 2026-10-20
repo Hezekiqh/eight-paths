@@ -1,5 +1,6 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Linking, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { playSound, useAudioSettings } from '@/audio';
@@ -20,7 +21,7 @@ import { useSocial } from '@/social/store';
 import { useGameStore } from '@/store';
 import { NOT_CONFIRMED, deleteAccountOnly, deleteEverything } from '@/store/delete-everything';
 import { useClassInfo, useLearnedReminderTime, usePlayer, useToday } from '@/store/hooks';
-import { colors, fonts, spacing, theme, windowStyle } from '@/theme';
+import { caps, colors, fonts, fs, ls, spacing, theme, windowStyle } from '@/theme';
 import { useTour } from '@/tutorial/tour';
 import { SPEED_HINTS, SPEEDS } from '@/world/speed';
 import { useWorldStore } from '@/world/store';
@@ -45,10 +46,10 @@ const DAY_CALL_OPTIONS: { value: DayReminders; label: string }[] = [
 
 const DAY_CALL_HINTS: Record<DayReminders, string> = {
   off: 'Only the call at your usual time.',
-  bookends: 'At noon and 9 PM, while any quests are still unfinished.',
-  '4': 'At noon, every 4 hours, and 9 PM, while any quests are still unfinished.',
-  '2': 'At noon, every 2 hours, and 9 PM, while any quests are still unfinished.',
-  '1': 'Every hour from noon to 9 PM, while any quests are still unfinished.',
+  bookends: 'At noon and 9 PM, while any habits are still unfinished.',
+  '4': 'At noon, every 4 hours, and 9 PM, while any habits are still unfinished.',
+  '2': 'At noon, every 2 hours, and 9 PM, while any habits are still unfinished.',
+  '1': 'Every hour from noon to 9 PM, while any habits are still unfinished.',
 };
 
 function openSupport() {
@@ -63,11 +64,18 @@ function openSupport() {
   );
 }
 
+const VIEWS = [
+  { value: 'app', label: 'App' },
+  { value: 'gameplay', label: 'Gameplay' },
+] as const;
+
 /**
- * Every setting in one place, on the World menu's Settings tab: the Dopamine
- * Regulator, how the game plays, how it looks, when the Keeper calls, and everything else.
+ * Every setting on one scrolling screen, split App | Gameplay. App: the
+ * Dopamine Regulator, options, notifications, the account, and themes last.
+ * Gameplay: controls, speed, sounds, vibration, class and the intro. View tutorial sits in App.
  */
 export function SettingsPanel() {
+  const [view, setView] = useState<(typeof VIEWS)[number]['value']>('app');
   const player = usePlayer();
   const classInfo = useClassInfo();
   const today = useToday();
@@ -75,7 +83,7 @@ export function SettingsPanel() {
   const setSmartReminders = useGameStore((s) => s.setSmartReminders);
   const setDayReminders = useGameStore((s) => s.setDayReminders);
   const setHapticsEnabled = useGameStore((s) => s.setHapticsEnabled);
-  const { music, sounds, setMusic, setSounds } = useAudioSettings();
+  const { sounds, setSounds } = useAudioSettings();
   const learnedTime = useLearnedReminderTime();
   const replayTour = useTour((s) => s.replay);
   const replayIntro = useSession((s) => s.replayIntro);
@@ -119,56 +127,42 @@ export function SettingsPanel() {
     );
   };
 
-  return (
-    <View style={styles.panel}>
-      <RegulatorRow today={today} color={color} />
-
-      <Text style={styles.section}>GAMEPLAY</Text>
+  const gameplay = (
+    <>
       <View style={styles.list}>
         <View style={styles.controls}>
-          <Text style={styles.label}>Controls in the Other World</Text>
+          <Text style={styles.label}>Controls</Text>
           <Segmented options={SCHEMES} value={controls} onChange={setControls} color={color} />
           <Text style={styles.hint}>{HINTS[controls]}</Text>
         </View>
         <View style={styles.divider} />
         <View style={styles.controls}>
-          <Text style={styles.label}>Game speed in the Other World</Text>
+          <Text style={styles.label}>Game speed</Text>
           <Segmented options={SPEEDS} value={speed} onChange={setSpeed} color={color} />
           <Text style={styles.hint}>{SPEED_HINTS[speed]}</Text>
         </View>
-        <View style={styles.divider} />
+      </View>
+      <View style={styles.list}>
         <SettingsRow
-          icon="repeat"
+          icon="volume-2"
           iconColor={color}
-          title="Change class"
-          subtitle={`Currently ${classInfo.className}`}
-          onPress={() => router.push('/change-class')}
-        />
-        <View style={styles.divider} />
-        <SettingsRow
-          icon="map"
-          iconColor={color}
-          title="Replay the tour"
-          subtitle="Let the Keeper show you around again"
-          onPress={() => {
-            replayTour();
-            router.navigate('/');
-          }}
-        />
-        <View style={styles.divider} />
-        <SettingsRow
-          icon="script"
-          iconColor={color}
-          title="Watch the intro"
-          subtitle="The story of how it all began"
-          onPress={replayIntro}
+          title="Sounds"
+          accessory={
+            <Switch
+              value={sounds}
+              onValueChange={(on) => {
+                setSounds(on);
+                if (on) playSound('quest');
+              }}
+              trackColor={{ true: color }}
+            />
+          }
         />
         <View style={styles.divider} />
         <SettingsRow
           icon="vibrate"
           iconColor={color}
           title="Vibration"
-          subtitle="Taps, typing and level-ups"
           accessory={
             <Switch
               value={player.hapticsEnabled}
@@ -182,47 +176,76 @@ export function SettingsPanel() {
         />
         <View style={styles.divider} />
         <SettingsRow
-          icon="music"
+          icon="repeat"
           iconColor={color}
-          title="Music"
-          subtitle="Quiet pieces now and then, like a game. Plays alongside your own music."
-          accessory={<Switch value={music} onValueChange={setMusic} trackColor={{ true: color }} />}
+          title="Change class"
+          subtitle={classInfo.className}
+          onPress={() => router.push('/change-class')}
         />
         <View style={styles.divider} />
+        <SettingsRow icon="script" iconColor={color} title="Watch the intro" onPress={replayIntro} />
+      </View>
+    </>
+  );
+
+  const app = (
+    <>
+      <RegulatorRow today={today} color={color} />
+
+      <Text style={styles.section}>{caps('Options')}</Text>
+      <View style={styles.list}>
+        <NameRows color={color} divider={<View style={styles.divider} />} />
+        <View style={styles.divider} />
         <SettingsRow
-          icon="volume-2"
+          icon="map"
           iconColor={color}
-          title="Sounds"
-          subtitle="Quests, level-ups and hatches. Quiet when your ringer is off."
-          accessory={
-            <Switch
-              value={sounds}
-              onValueChange={(on) => {
-                setSounds(on);
-                if (on) playSound('quest');
-              }}
-              trackColor={{ true: color }}
-            />
-          }
+          title="View tutorial"
+          onPress={() => {
+            replayTour();
+            // Back to Home, closing Settings, where the Keeper starts again.
+            router.navigate('/');
+          }}
         />
+        {premiumEnabled && (
+          <>
+            <View style={styles.divider} />
+            <SettingsRow
+              icon="star"
+              iconColor={color}
+              title="Eight Paths Premium"
+              subtitle={premium ? 'Active · thank you' : undefined}
+              onPress={() => router.push('/paywall')}
+            />
+          </>
+        )}
+        {profile && (
+          <>
+            <View style={styles.divider} />
+            <SettingsRow
+              icon="users"
+              iconColor={color}
+              title="Friends and account"
+              onPress={() => router.push('/social')}
+            />
+            <View style={styles.divider} />
+            <SettingsRow
+              icon="share"
+              iconColor={color}
+              title="Share friend code"
+              subtitle={profile.friendCode}
+              onPress={() => shareFriendCode(profile.friendCode)}
+            />
+          </>
+        )}
       </View>
 
-      <Text style={styles.section}>THEME</Text>
-      <View style={[styles.list, styles.padded]}>
-        <ThemePicker />
-      </View>
-
-      <Text style={styles.section}>THE KEEPER&apos;S CALLS</Text>
+      <Text style={styles.section}>{caps('Notifications')}</Text>
       <View style={styles.list}>
         <SettingsRow
           icon="bell"
           iconColor={color}
           title="At my usual time"
-          subtitle={
-            learnedTime
-              ? `The Keeper calls around ${clock(learnedTime)}, half an hour before you usually start`
-              : `Learning when you play. Until then, the Keeper calls at ${clock(player.notificationTime)}.`
-          }
+          subtitle={learnedTime ? `Around ${clock(learnedTime)}` : `Learning; until then ${clock(player.notificationTime)}`}
           accessory={
             <Switch
               value={player.smartReminders}
@@ -239,11 +262,6 @@ export function SettingsPanel() {
           icon="bell"
           iconColor={color}
           title={player.smartReminders ? 'Set time' : 'Reminder time'}
-          subtitle={
-            player.smartReminders
-              ? 'Picking a time turns off "at my usual time"'
-              : "One call a day, skipped once you've played"
-          }
           accessory={
             <DateTimePicker
               value={reminder}
@@ -261,7 +279,7 @@ export function SettingsPanel() {
         />
         <View style={styles.divider} />
         <View style={styles.controls}>
-          <Text style={styles.label}>Reminders for unfinished quests</Text>
+          <Text style={styles.label}>Reminders for unfinished habits</Text>
           <Segmented
             options={DAY_CALL_OPTIONS}
             value={player.dayReminders}
@@ -277,76 +295,44 @@ export function SettingsPanel() {
         <KeeperStatusRows color={color} />
       </View>
 
-      <Text style={styles.section}>OPTIONS</Text>
+      <Text style={styles.section}>{caps('Account')}</Text>
       <View style={styles.list}>
-        <NameRows color={color} divider={<View style={styles.divider} />} />
-        <View style={styles.divider} />
-        {premiumEnabled && (
-          <>
-            <SettingsRow
-              icon="star"
-              iconColor={color}
-              title="Eight Paths Premium"
-              subtitle={premium ? 'Active · thank you' : 'Support the game and lore by upgrading to Premium'}
-              onPress={() => router.push('/paywall')}
-            />
-            <View style={styles.divider} />
-          </>
-        )}
-        {profile && (
-          <>
-            <SettingsRow
-              icon="users"
-              iconColor={color}
-              title="Friends and account"
-              subtitle="Your friends, add by code, sign out"
-              onPress={() => router.push('/social')}
-            />
-            <View style={styles.divider} />
-            <SettingsRow
-              icon="share"
-              iconColor={color}
-              title="Share friend code"
-              subtitle={`${profile.friendCode} · friends who join with it wake a hero for you`}
-              onPress={() => shareFriendCode(profile.friendCode)}
-            />
-            <View style={styles.divider} />
-          </>
-        )}
-        <SettingsRow
-          icon="trash"
-          iconColor={colors.danger}
-          title="Delete account"
-          subtitle={
-            profile
-              ? 'Deletes your account from the server; your game stays'
-              : 'Erases the game on this phone and begins again'
-          }
-          onPress={confirmDelete}
-        />
+        <SettingsRow icon="trash" iconColor={colors.danger} title="Delete account" onPress={confirmDelete} />
         <View style={styles.divider} />
         <SettingsRow
           icon="heart"
           iconColor={colors.danger}
           title="Get support"
-          subtitle="Call or text 988 · Suicide & Crisis Lifeline (US)"
+          subtitle="Call or text 988 (US)"
           onPress={openSupport}
         />
+      </View>
+
+      <Text style={styles.section}>{caps('Themes')}</Text>
+      <View style={[styles.list, styles.padded]}>
+        <ThemePicker />
       </View>
       <Text style={styles.disclaimer}>
         Eight Paths is a habit game. It is not a medical, clinical or mental health service.
       </Text>
+    </>
+  );
+
+  return (
+    <View style={styles.panel}>
+      <Segmented options={VIEWS} value={view} onChange={setView} color={color} />
+      {view === 'app' ? app : gameplay}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  panel: { gap: spacing.sm },
-  section: { color: colors.textMuted, fontSize: 16, fontFamily: fonts.bold, letterSpacing: 1.2, marginTop: spacing.md },
+  panel: { gap: spacing.md },
+  section: { color: colors.textMuted, fontSize: fs(16), fontFamily: fonts.bold, letterSpacing: ls(1.2), marginTop: spacing.sm },
   list: { ...windowStyle, overflow: 'hidden' },
   padded: { padding: spacing.md },
   controls: { padding: spacing.md, gap: spacing.sm },
-  label: { color: colors.text, fontFamily: fonts.bold, fontSize: 17 },
+  label: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(17) },
   hint: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: 56 },
   disclaimer: {

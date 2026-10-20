@@ -6,7 +6,7 @@ import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from '
 import Svg, { Line, Polygon } from 'react-native-svg';
 
 import { CLASSES, DIMENSIONS, type Dimension } from '@/game';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, fs, ls } from '@/theme';
 
 import { pointOnAxis, polygonPoints } from './geometry';
 import { haptics } from '@/haptics';
@@ -150,5 +150,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
   },
-  labelText: { color: colors.text, fontSize: 14, fontFamily: fonts.bold, letterSpacing: 0.3 },
+  labelText: { color: colors.text, fontSize: fs(14), fontFamily: fonts.bold, letterSpacing: ls(0.3) },
 });

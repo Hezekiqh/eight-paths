@@ -233,9 +233,12 @@ export function sizeOf(e: Enemy): number {
 /** Hearts you start each visit with. */
 export const HEARTS = 5;
 
-/** Extra hearts from real habits: one at Lv 5, then every 10 levels (15, 25...), up to five. */
-export function levelHearts(level: number): number {
-  return Math.min(5, Math.floor((Math.max(0, level) + 5) / 10));
+/**
+ * Extra hearts from real habits, by the party's average Path level (everyone starts at Lv 5): one to
+ * begin with, a second at Lv 7 (about when the castle opens), then one every 3 levels, up to five.
+ */
+export function levelHearts(averagePathLevel: number): number {
+  return Math.min(5, 1 + Math.max(0, Math.floor((averagePathLevel - 4) / 3)));
 }
 /** Seconds you can't be hurt again after a hit. */
 export const MERCY = 1;

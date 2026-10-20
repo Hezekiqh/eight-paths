@@ -5,7 +5,7 @@ import { XpBar } from '@/components/xp-bar';
 import { CLASSES, isObjectiveDone } from '@/game';
 import { describeReward } from '@/store/rewards';
 import type { ObjectiveView } from '@/store/selectors';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, spacing, windowStyle } from '@/theme';
 
 const REWARD_SYMBOL = { drop: 'shippingbox.fill', grace: 'moon.stars.fill', boost: 'bolt.fill' } as const;
 
@@ -53,12 +53,12 @@ const styles = StyleSheet.create({
   claimed: { opacity: 0.55 },
   body: { flex: 1, gap: 6 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.sm },
-  title: { flex: 1, color: colors.text, fontFamily: fonts.bold, fontSize: 21 },
-  count: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 18, fontVariant: ['tabular-nums'] },
+  title: { flex: 1, color: colors.text, fontFamily: fonts.bold, fontSize: fs(21) },
+  count: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(18), fontVariant: ['tabular-nums'] },
   reward: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   rewardText: { color: colors.accent, fontFamily: fonts.regular, fontSize: 13 },
   status: { width: 88, alignItems: 'center', gap: 2 },
-  statusText: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 14 },
+  statusText: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(14) },
   claim: {
     width: 88,
     paddingVertical: spacing.md,
@@ -68,5 +68,5 @@ const styles = StyleSheet.create({
     borderColor: colors.frame,
   },
   claimLocked: { backgroundColor: colors.cardRaised, borderColor: colors.border },
-  claimText: { color: colors.background, fontFamily: fonts.bold, fontSize: 18, letterSpacing: 1 },
+  claimText: { color: colors.background, fontFamily: fonts.bold, fontSize: fs(18), letterSpacing: ls(1) },
 });

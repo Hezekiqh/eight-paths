@@ -6,27 +6,29 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { playSound } from '@/audio';
 import { haptics } from '@/haptics';
 import { HomePager } from '@/components/home/home-pager';
+import { WorldCard } from '@/components/home/world-card';
 import { PlayerCard } from '@/components/player-card';
 import { QuestCard } from '@/components/quest-card';
 import { RadarCard } from '@/components/radar/radar-card';
 import { Screen } from '@/components/screen';
+import { InfoButton } from '@/components/info-button';
 import { SettingsRow } from '@/components/settings-row';
 import { SurveyPrompt } from '@/components/survey-prompt';
 import { WrapUpCard } from '@/components/wrap-up-card';
 import { TUTORIAL_QUEST_ID, type Dimension, type XpGain } from '@/game';
 import { LevelUp } from '@/components/level-up';
-import { PartyRow } from '@/components/party-row';
 import { XpBanner } from '@/components/xp-banner';
 import { useGameStore, type Milestone } from '@/store';
 import { useSession } from '@/store/session';
 import { useClassInfo, usePlayer, useToday, useTodayQuests, useTutorialQuest } from '@/store/hooks';
-import { colors, fonts, radius, spacing, windowStyle } from '@/theme';
+import { caps, colors, fonts, fs, ls, radius, spacing, windowStyle } from '@/theme';
 import type { CharacterId } from '@/story/companions';
 import { useTour, useTourScroller, useTourTarget } from '@/tutorial/tour';
+import { useStanding } from '@/social/use-standing';
 import { DAILY_RESTORE_CAP, HP_PER_HABIT, MAX_HP } from '@/game/regulator';
 import { useHp, useRegulatorActive } from '@/regulator/hooks';
 
-/** Lets Today appear before a quest marked done from a notification celebrates. */
+/** Lets Home appear before a quest marked done from a notification celebrates. */
 const DONE_ACTION_DELAY_MS = 600;
 
 type Banner = {
@@ -37,7 +39,7 @@ type Banner = {
   hp: { before: number; after: number } | null;
 };
 
-export default function TodayScreen() {
+export default function HomeScreen() {
   const today = useToday();
 
   const player = usePlayer();
@@ -59,6 +61,8 @@ export default function TodayScreen() {
   const addRef = useTourTarget('add-quest', scroller);
   const radarRef = useTourTarget('radar', scroller);
   const questRef = useTourTarget('first-quest', scroller);
+  const worldRef = useTourTarget('step-outside', scroller);
+  const standing = useStanding();
   const focused = useIsFocused();
   const introDone = useSession((s) => s.introDone);
   const tourDue = useTour((s) => s.ready && !s.done && !s.running);
@@ -77,14 +81,12 @@ export default function TodayScreen() {
     const hpGain = regulatorOn ? Math.max(0, Math.min(HP_PER_HABIT, DAILY_RESTORE_CAP - todayRestore, MAX_HP - hp)) : 0;
     const outcome = toggleQuest(questId, today);
     if (outcome.kind === 'completed') {
-      // The big double thump is saved for every tenth overall level, so
-      // near-daily level-ups keep feeling special; other level-ups buzz lightly.
-      if (outcome.overallLevelUp !== null && outcome.overallLevelUp % 10 === 0) haptics.celebrate();
-      else if (outcome.gain.leveledUp || outcome.characterLeveledUp || outcome.overallLevelUp) haptics.success();
+      // Path and character level-ups buzz; a plain habit nudges.
+      if (outcome.gain.leveledUp || outcome.characterLeveledUp) haptics.success();
       else haptics.nudge();
       // A companion's level-up plays its own fanfare over the top.
-      const leveled = outcome.gain.leveledUp || outcome.overallLevelUp !== null;
-      // Your character on Today does a victory dance for it.
+      const leveled = outcome.gain.leveledUp;
+      // Your character on Home does a victory dance for it.
       if (leveled) useSession.getState().celebrate(today);
       playSound(leveled && !outcome.characterLevelUp ? 'levelUp' : 'quest');
       setBanner({
@@ -145,27 +147,20 @@ export default function TodayScreen() {
   return (
     <View style={styles.flex}>
       <Screen
-        title="Today"
+        title="Home"
         scrollRef={scroller.ref}
         onScroll={scroller.onScroll}
         action={
-          <Pressable
-            ref={addRef}
-            accessibilityRole="button"
-            accessibilityLabel="Add quest"
-            onPress={() => {
-              haptics.tap();
-              router.push('/quest-editor');
-            }}
-            hitSlop={12}
-            style={[styles.add, { backgroundColor: classInfo.color }]}>
-            <SymbolView name="plus" tintColor={colors.background} size={18} weight="bold" />
-          </Pressable>
+          standing ? (
+            <Text
+              style={[styles.rank, { color: classInfo.color }]}
+              accessibilityLabel={`Collection Ranking ${standing.rank ? standing.rank : 'over 100'}`}>
+              CR {standing.rank ? `#${standing.rank}` : '100+'}
+            </Text>
+          ) : undefined
         }>
         {tutorial ? (
           <View style={styles.tutorial}>
-            <Text style={styles.greeting}>Welcome, {player.name}.</Text>
-            <Text style={styles.hint}>Complete your first quest to earn XP as a {classInfo.className}.</Text>
             <View ref={questRef} collapsable={false}>
               <QuestCard view={tutorial} pinned onPress={() => onToggle(tutorial.quest.id)} />
             </View>
@@ -176,19 +171,27 @@ export default function TodayScreen() {
           </View>
         ) : (
           <>
-            {/* You: name, level, XP and (with the Dopamine Regulator on) Dopamine Baseline, over your graph and habits. */}
+            {/* With the Dopamine Regulator on: the Dopamine Baseline (HP) bar. */}
             <PlayerCard today={today} />
             <SurveyPrompt today={today} />
             {/* Swipe between your hero's mood, the eight-Path web and your top ten habits. */}
             <View ref={radarRef} collapsable={false}>
               <HomePager today={today} classInfo={classInfo} />
             </View>
+            {/* The way into the game; the Keeper's tour ends here. */}
+            <WorldCard today={today} tourRef={worldRef} />
           </>
         )}
-        {!tutorial && <PartyRow />}
         {!tutorial && quests.length > 1 && (
           <View style={styles.listHeader}>
-            <Text style={styles.listTitle}>TODAY</Text>
+            <View style={styles.listTitleRow}>
+              <Text style={styles.listTitle}>{caps('Habits')}</Text>
+              <InfoButton
+                title="Habits"
+                text="Tap a habit to mark it done. Hold it to see its stats, or to skip it today."
+                size={14}
+              />
+            </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Reorder quests"
@@ -204,7 +207,7 @@ export default function TodayScreen() {
           </View>
         )}
         {!tutorial && quests.length === 0 && (
-          <Text style={styles.hint}>No quests scheduled today. Tap + to add one.</Text>
+          <Text style={styles.hint}>Nothing due today.</Text>
         )}
         {!tutorial &&
           quests.map((view, q) => (
@@ -220,16 +223,24 @@ export default function TodayScreen() {
               />
             </View>
           ))}
-        {!tutorial && quests.length > 0 && (
-          <Text style={styles.skipHint}>Hold a quest to see its stats, or to skip it today.</Text>
-        )}
+        {/* Always here: the Keeper's tour points at it before the first habit too. */}
+        <Pressable
+          ref={addRef}
+          accessibilityRole="button"
+          onPress={() => {
+            haptics.tap();
+            router.push('/quest-editor');
+          }}
+          style={({ pressed }) => [styles.add, { backgroundColor: classInfo.color }, pressed && { opacity: 0.85 }]}>
+          <SymbolView name="plus" tintColor={colors.card} size={16} weight="bold" />
+          <Text style={[styles.addText, { color: colors.card }]}>{caps('New habit')}</Text>
+        </Pressable>
         {!tutorial && (
           <View style={styles.manage}>
             <SettingsRow
               icon="script"
               iconColor={classInfo.color}
-              title="All quests"
-              subtitle="Edit, reschedule or archive your quests"
+              title="All habits"
               onPress={() => router.push('/all-quests')}
             />
           </View>
@@ -260,14 +271,24 @@ export default function TodayScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
-  add: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  manage: { ...windowStyle, marginTop: spacing.sm },
+  // New habit: full width under the list, where the thumb already is.
+  add: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.md + 2,
+    borderRadius: radius.lg,
+    marginTop: spacing.xs,
+  },
+  addText: { fontFamily: fonts.semibold, fontSize: fs(20), letterSpacing: ls(1) },
+  rank: { fontSize: fs(18), fontFamily: fonts.bold, fontVariant: ['tabular-nums'] },
+  manage: { ...windowStyle },
   tutorial: { gap: spacing.md },
-  greeting: { color: colors.text, fontSize: 26, fontFamily: fonts.bold },
   hint: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
-  skipHint: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },
+  listTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   listHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.sm },
-  listTitle: { color: colors.textMuted, fontSize: 16, fontFamily: fonts.bold, letterSpacing: 1.2 },
+  listTitle: { color: colors.textMuted, fontSize: fs(16), fontFamily: fonts.bold, letterSpacing: ls(1.2) },
   reorder: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  reorderText: { fontFamily: fonts.bold, fontSize: 15 },
+  reorderText: { fontFamily: fonts.bold, fontSize: fs(15) },
 });

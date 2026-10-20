@@ -4,7 +4,7 @@ import { Button } from '@/components/button';
 import { OnboardingStep } from '@/components/onboarding-step';
 import { useGameStore } from '@/store';
 import { DEFAULT_PLAYER_NAME, useOnboardingDraft } from '@/store/onboarding';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, spacing, windowStyle } from '@/theme';
 
 /** Everyone starts as a Mage, with only the first habit; the Keeper's tour takes it from here. */
 const START_CLASS = 'intellectual';
@@ -47,7 +47,7 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  label: { color: colors.text, fontSize: 21, fontFamily: fonts.semibold },
+  label: { color: colors.text, fontSize: fs(21), fontFamily: fonts.semibold },
   input: {
     ...windowStyle,
     color: colors.text,

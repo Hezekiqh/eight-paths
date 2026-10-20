@@ -69,22 +69,31 @@ describe('settleRestDays', () => {
     expect(showUpStreak(cs, old, start, '2026-09-04').current).toBe(2);
   });
 
-  it('earns a token for each 7-day active run', () => {
-    const cs = activeDays(start, 14);
-    const ledger = settleRestDays(fresh, cs, [], start, addDays(start, 14));
-    expect(ledger.restTokens).toBe(3);
+  it('never earns a token, even after long active runs (rest tokens are retired)', () => {
+    const none: RestLedger = { restTokens: 0, restDays: [], lastSettledDate: null };
+    for (const days of [7, 14, 28]) {
+      const cs = activeDays(start, days);
+      expect(settleRestDays(none, cs, [], start, addDays(start, days)).restTokens).toBe(0);
+    }
   });
 
-  it('caps tokens at 3', () => {
-    const cs = activeDays(start, 28);
-    const ledger = settleRestDays(fresh, cs, [], start, addDays(start, 28));
-    expect(ledger.restTokens).toBe(3);
+  it('lets a missed habit end its streak with no token, adding no rest day', () => {
+    const run = quest({ id: 'run' });
+    const none: RestLedger = { restTokens: 0, restDays: [], lastSettledDate: null };
+    const cs = [done('2026-09-01', 'physical', 'run'), done('2026-09-03', 'physical', 'run')];
+    const ledger = settleRestDays(none, cs, [run], start, '2026-09-04');
+    expect(ledger).toEqual({ restTokens: 0, restDays: [], lastSettledDate: '2026-09-03' });
+    expect(habitStreak(run, cs, ledger.restDays, '2026-09-04')).toBe(1);
   });
 
-  it('only counts a run once the 7th day is over', () => {
-    const cs = activeDays(start, 7);
-    expect(settleRestDays(fresh, cs, [], start, addDays(start, 6)).restTokens).toBe(1);
-    expect(settleRestDays(fresh, cs, [], start, addDays(start, 7)).restTokens).toBe(2);
+  it('keeps rest days already in the ledger', () => {
+    const run = quest({ id: 'run' });
+    const kept = [{ date: '2026-09-02', dimension: 'physical' as const, questId: 'run' }];
+    const old: RestLedger = { restTokens: 0, restDays: kept, lastSettledDate: null };
+    const cs = [done('2026-09-01', 'physical', 'run'), done('2026-09-03', 'physical', 'run')];
+    const ledger = settleRestDays(old, cs, [run], start, '2026-09-04');
+    expect(ledger.restDays).toEqual(kept);
+    expect(habitStreak(run, cs, ledger.restDays, '2026-09-04')).toBe(2);
   });
 
   it('is idempotent and resumes from the last settled day', () => {

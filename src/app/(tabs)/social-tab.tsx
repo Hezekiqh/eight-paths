@@ -7,6 +7,7 @@ import { Button } from '@/components/button';
 import { NicheRankings } from '@/components/niche-rankings';
 import { PixelSprite } from '@/components/pixel-sprite';
 import { PlayerSearch } from '@/components/player-search';
+import { SectionHeader } from '@/components/info-button';
 import { Screen } from '@/components/screen';
 import { Segmented } from '@/components/segmented';
 import { TradeInbox } from '@/components/trade-inbox';
@@ -26,13 +27,14 @@ import { founderLabel } from '@/social/username';
 import { isCharacterId } from '@/story/companions';
 import { useGameStore } from '@/store';
 import { useClassInfo } from '@/store/hooks';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { MODERN, colors, fonts, fs, ls, spacing, windowStyle } from '@/theme';
 import { useTourTarget } from '@/tutorial/tour';
 
 type Scope = 'friends' | 'all';
+// Everyone first, so a new player with no friends yet still sees a full list.
 const SCOPES = [
-  { value: 'friends', label: 'Friends' },
   { value: 'all', label: 'Everyone' },
+  { value: 'friends', label: 'Friends' },
 ] as const;
 
 /** Gold, silver and bronze for the top three. */
@@ -53,7 +55,7 @@ export default function SocialTab() {
   const profile = useSocial((s) => s.profile);
   const friends = useSocial((s) => s.friends);
   const color = useClassInfo()?.color ?? colors.accent;
-  const [scope, setScope] = useState<Scope>('friends');
+  const [scope, setScope] = useState<Scope>('all');
   // The Keeper's tour points at the way in: the join card, or your friend code once you're in.
   const tourRef = useTourTarget('social');
   // Results are tagged with who and which board they're for, so a stale list never shows.
@@ -167,18 +169,19 @@ export default function SocialTab() {
 
   return (
     <Screen title="Social">
-      <View ref={tourRef} collapsable={false}>
-        <PlayerSearch color={color} />
-      </View>
+      <PlayerSearch color={color} />
 
       <TradeInbox color={color} />
 
-      <View style={[styles.topCard, { borderColor: color, shadowColor: color }]}>
-        <Text style={styles.topTitle}>Top Collections</Text>
-        <Text style={styles.hint}>
-          Rarer heroes are worth more: the fewer players who have woken them, the higher the value.
-        </Text>
-        <Segmented options={SCOPES} value={scope} onChange={setScope} color={color} />
+      <View style={styles.top}>
+        {/* The Keeper's tour points here: the top collections, and the way to friends. */}
+        <View ref={tourRef} collapsable={false} style={styles.topHead}>
+          <SectionHeader
+            title="Top Collections"
+            info="Collections ranked by value. Rarer heroes are worth more: the fewer players who have woken one, the more it adds."
+          />
+          <Segmented options={SCOPES} value={scope} onChange={setScope} color={color} />
+        </View>
 
       {rows === null && !failed && <ActivityIndicator color={color} style={{ marginTop: spacing.lg }} />}
       {failed && <Text style={styles.body}>Couldn&apos;t load the leaderboard. Check your connection.</Text>}
@@ -194,9 +197,10 @@ export default function SocialTab() {
                 accessibilityRole={canOpen ? 'button' : undefined}
                 accessibilityLabel={`${i + 1}. ${r.username}, ${r.value} points, ${r.heroes} heroes`}
                 onPress={() => router.push({ pathname: '/social/friend/[id]', params: { id: r.userId } })}
-                style={[
+                style={({ pressed }) => [
                   styles.row,
                   isMe && { backgroundColor: colors.cardRaised },
+                  pressed && { opacity: 0.7 },
                   i === rows.length - 1 && styles.last,
                 ]}>
                 <View style={[styles.rankBox, i < 3 && { backgroundColor: MEDALS[i] }]}>
@@ -211,7 +215,7 @@ export default function SocialTab() {
                     {isMe ? ' (you)' : ''}
                   </Text>
                   <Text style={styles.meta}>
-                    Lv {r.level} · {r.heroes} heroes
+                    {r.heroes} heroes
                     {r.founderNumber !== null ? ` · ${founderLabel(r.founderNumber)}` : ''}
                   </Text>
                 </View>
@@ -248,40 +252,32 @@ export default function SocialTab() {
 const styles = StyleSheet.create({
   card: { ...windowStyle, borderWidth: 3, padding: spacing.lg, gap: spacing.md },
   cardTop: { flexDirection: 'row', gap: spacing.lg, alignItems: 'center' },
-  heading: { color: colors.text, fontFamily: fonts.bold, fontSize: 26 },
-  name: { color: colors.text, fontFamily: fonts.bold, fontSize: 28 },
+  heading: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(26) },
+  name: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(28) },
   meta: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14 },
-  value: { fontFamily: fonts.bold, fontSize: 26, marginTop: 2 },
+  value: { fontFamily: fonts.bold, fontSize: fs(26), marginTop: 2 },
   valueLabel: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14 },
   body: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
   hint: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
-  topCard: {
-    ...windowStyle,
-    borderWidth: 3,
-    shadowOpacity: 0.9,
-    shadowRadius: 0,
-    shadowOffset: { width: 4, height: 4 },
-    padding: spacing.md,
-    gap: spacing.sm,
-    marginTop: spacing.lg,
-  },
-  topTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 28 },
-  rankBox: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
+  top: { gap: spacing.sm, marginTop: spacing.md },
+  topHead: { gap: spacing.sm },
+  // Gold, silver and bronze as round badges in Calm, pixel squares in the retro themes.
+  rankBox: { width: 30, height: 30, borderRadius: MODERN ? 15 : 0, alignItems: 'center', justifyContent: 'center' },
   medalText: { color: colors.background, fontSize: 18 },
-  section: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 16, letterSpacing: 1.5 },
-  list: { ...windowStyle },
+  section: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(16), letterSpacing: ls(1.5) },
+  list: { ...windowStyle, overflow: 'hidden' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
   last: { borderBottomWidth: 0 },
-  rank: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 22, textAlign: 'center' },
+  rank: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(22), textAlign: 'center' },
   sprite: { width: 34, height: 48, alignItems: 'center', justifyContent: 'flex-end' },
-  rowName: { color: colors.text, fontFamily: fonts.bold, fontSize: 19 },
-  rowValue: { fontFamily: fonts.bold, fontSize: 24, fontVariant: ['tabular-nums'] },
+  rowName: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(19) },
+  rowValue: { fontFamily: fonts.bold, fontSize: fs(24), fontVariant: ['tabular-nums'] },
 });

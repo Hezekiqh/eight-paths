@@ -12,7 +12,7 @@ import type { MapId } from '@/world/maps';
 import type { ControlScheme } from '@/world/store';
 import { PIECES_PER_HEART } from '@/world/items';
 import { SPEED_HINTS, SPEEDS, type GameSpeed } from '@/world/speed';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, spacing, windowStyle } from '@/theme/pixel';
 
 /** The two ways to walk, shared with the World menu's Settings. */
 export const SCHEMES = [
@@ -182,10 +182,10 @@ export function PauseMenu({
             {tab === 'settings' && (
               <>
                 <Text style={styles.section}>CONTROLS</Text>
-                <Segmented options={SCHEMES} value={controls} onChange={onControls} color={colors.accent} />
+                <Segmented options={SCHEMES} value={controls} onChange={onControls} color={colors.accent} look="pixel" />
                 <Text style={styles.hint}>{HINTS[controls]}</Text>
                 <Text style={styles.section}>GAME SPEED</Text>
-                <Segmented options={SPEEDS} value={speed} onChange={onSpeed} color={colors.accent} />
+                <Segmented options={SPEEDS} value={speed} onChange={onSpeed} color={colors.accent} look="pixel" />
                 <Text style={styles.hint}>{SPEED_HINTS[speed]}</Text>
                 {testTools && (
                   <MenuItem

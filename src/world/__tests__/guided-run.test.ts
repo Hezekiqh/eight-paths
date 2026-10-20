@@ -1,4 +1,4 @@
-import { BASE_XP, emptyDimensionRecord, overallLevelFromXp } from '@/game';
+import { BASE_XP, DIMENSIONS, emptyDimensionRecord, levelFromXp } from '@/game';
 
 import { nextGoal } from '../guide';
 import { GATE_FLAG, GATE_GUARD } from '../castle';
@@ -13,9 +13,10 @@ import { winScene } from '../scenes';
 // from where you came in, with the doors that are open to you; otherwise a
 // player following the arrow would be stuck.
 
-function overallXpFor(level: number) {
+/** XP that puts one Path at exactly `level` (everyone starts at Lv 5). */
+function pathXpFor(level: number) {
   let xp = 0;
-  while (overallLevelFromXp(xp).level < level) xp += BASE_XP;
+  while (levelFromXp(xp).level < level) xp += BASE_XP;
   return xp;
 }
 
@@ -54,9 +55,10 @@ function canReach(map: WorldMap, seen: Set<number>, box: { x: number; y: number;
 type Step = { map: MapId; did: string };
 
 function guidedRun(): { steps: Step[]; flags: string[]; stuck?: string } {
-  const total = overallXpFor(20);
+  // every Path well past every level gate (the most any asks is all eight at Lv 7)
+  const perPath = pathXpFor(20);
   const flags: string[] = [];
-  const xp = (): XpTotals => ({ total, byPath: { ...emptyDimensionRecord(total) }, flags });
+  const xp = (): XpTotals => ({ total: perPath * DIMENSIONS.length, byPath: emptyDimensionRecord(perPath), flags });
   let at = { map: 'archive' as MapId, x: MAPS.archive.spawn.x, y: MAPS.archive.spawn.y };
   const discovered: MapId[] = ['archive'];
   const steps: Step[] = [];

@@ -12,7 +12,7 @@ import { haptics } from '@/haptics';
 import { useHp } from '@/regulator/hooks';
 import { allStimuli, useRegulator } from '@/regulator/store';
 import { useToday } from '@/store/hooks';
-import { colors, fonts, radius, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, radius, spacing, windowStyle } from '@/theme';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const CLEAN = HP_COLORS.high;
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   card: { ...windowStyle, padding: spacing.lg, gap: spacing.xs },
   streaks: { flexDirection: 'row', gap: spacing.md },
   streak: { ...windowStyle, flex: 1, padding: spacing.md, alignItems: 'center' },
-  streakBig: { color: colors.text, fontFamily: fonts.bold, fontSize: 40, fontVariant: ['tabular-nums'] },
+  streakBig: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(40), fontVariant: ['tabular-nums'] },
   streakLabel: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
   header: {
     flexDirection: 'row',
@@ -216,13 +216,13 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.xs,
   },
-  title: { color: colors.text, fontFamily: fonts.bold, fontSize: 22, letterSpacing: 1 },
+  title: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(22), letterSpacing: ls(1) },
   row: { flexDirection: 'row' },
   slot: { flex: 1, aspectRatio: 1, padding: 2 },
-  weekday: { flex: 1, textAlign: 'center', color: colors.textMuted, fontFamily: fonts.bold, fontSize: 15 },
+  weekday: { flex: 1, textAlign: 'center', color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(15) },
   day: { flex: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   picked: { borderWidth: 2, borderColor: colors.frame },
-  dayNumber: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 18, fontVariant: ['tabular-nums'] },
+  dayNumber: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(18), fontVariant: ['tabular-nums'] },
   dayOutside: { color: colors.border },
   summary: { color: colors.text, fontFamily: fonts.regular, fontSize: 14, textAlign: 'center', marginTop: spacing.sm },
   legend: {
@@ -235,9 +235,9 @@ const styles = StyleSheet.create({
   },
   legendText: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, marginRight: spacing.xs },
   legendCell: { width: 12, height: 12, borderRadius: 2 },
-  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 15, letterSpacing: 1 },
+  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(15), letterSpacing: ls(1) },
   body: { color: colors.text, fontFamily: fonts.regular, fontSize: 16 },
   slipRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  times: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 18 },
+  times: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(18) },
   note: { color: colors.textFaint, fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },
 });

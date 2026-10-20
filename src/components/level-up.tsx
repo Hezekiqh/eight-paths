@@ -23,7 +23,7 @@ import { playSound } from '@/audio';
 import { haptics } from '@/haptics';
 import { levelPerks } from '@/world/perks';
 import { COMPANIONS, REALMS, type CharacterId } from '@/story/companions';
-import { fonts, spacing } from '@/theme';
+import { fonts, fs, ls, spacing } from '@/theme';
 
 type Props = { characterId: CharacterId; level: number; onDone: () => void };
 
@@ -248,8 +248,8 @@ const styles = StyleSheet.create({
   ray: { position: 'absolute', opacity: 0.35, borderRadius: 999 },
   confetto: { position: 'absolute', top: 0, left: 0 },
   captions: { position: 'absolute', left: spacing.lg, right: spacing.lg, alignItems: 'center' },
-  title: { fontFamily: fonts.bold, fontSize: 56, letterSpacing: 2, textAlign: 'center', ...shadow },
-  leveled: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 40, letterSpacing: 2, ...shadow },
+  title: { fontFamily: fonts.bold, fontSize: fs(56), letterSpacing: ls(2), textAlign: 'center', ...shadow },
+  leveled: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: fs(40), letterSpacing: ls(2), ...shadow },
   band: {
     position: 'absolute',
     left: spacing.lg,
@@ -259,8 +259,8 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     backgroundColor: 'rgba(7, 6, 11, 0.8)',
   },
-  levels: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 30 },
+  levels: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: fs(30) },
   detail: { color: '#D8D2E6', fontFamily: fonts.regular, fontSize: 14 },
-  perk: { fontFamily: fonts.bold, fontSize: 18, textAlign: 'center' },
+  perk: { fontFamily: fonts.bold, fontSize: fs(18), textAlign: 'center' },
   hint: { color: '#B9B3C9', fontFamily: fonts.regular, fontSize: 13, marginTop: spacing.xs },
 });

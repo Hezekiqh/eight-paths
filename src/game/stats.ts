@@ -1,6 +1,7 @@
 import { consistency, type Consistency } from './consistency';
-import { addDays, dayOfWeek } from './dates';
+import { addDays, dayOfWeek, daysBetween } from './dates';
 import { isDueOn, restDaySet } from './schedule';
+import { habitStreak } from './streaks';
 import type { Completion, Dimension, Quest, RestDay } from './types';
 import { DIMENSIONS } from './types';
 
@@ -36,7 +37,7 @@ export type Stats = {
   mostImproved: PathStat | null;
   mostConsistent: PathStat | null;
   needsTending: PathStat | null;
-  /** The period in slices: days for a week, weeks for a month, months for a year. */
+  /** The period in slices: days for a week or a month, months for a year. */
   timeline: Bar[];
   /** Monday first. */
   weekdays: Bar[];
@@ -47,6 +48,37 @@ export type Stats = {
   topHabits: HabitStat[];
   slipping: HabitStat | null;
   questsDone: number;
+  /** The swipeable Insights cards. */
+  insights: Insights;
+};
+
+export type Insights = {
+  /** The average minute of the day habits got done this period (after midnight counts as late), or null. */
+  averageTime: number | null;
+  /** Done most often this period. */
+  favorite: HabitStat | null;
+  /** Kept least this period (never the favourite). */
+  leastFavorite: HabitStat | null;
+  /** The longest streak going right now. */
+  longestStreak: { quest: Quest; days: number } | null;
+  /** The weekdays kept best and least this period (Mon first labels), from days with something due. */
+  bestWeekday: Bar | null;
+  worstWeekday: Bar | null;
+  /** Morning, Afternoon, Evening or Night: when most habits got done. */
+  peakTime: string | null;
+  /** The earliest and latest minute of the day a habit got done this period. */
+  earliest: number | null;
+  latest: number | null;
+  /** Days this period where everything due got done. */
+  perfectDays: number;
+  /** The day with the most habits done this period. */
+  busiestDay: { date: string; count: number } | null;
+  /** Habits done a day, on average, this period. */
+  perDay: number;
+  activeHabits: number;
+  /** Done most often since the start, and how many habits done in all. */
+  allTimeFavorite: { quest: Quest; count: number } | null;
+  allTimeDone: number;
 };
 
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -146,6 +178,36 @@ export function stats(
   const last = ranked[ranked.length - 1];
   const slipping = last && ranked.length > 3 && last.rate < 0.5 ? last : null;
 
+  // Insights: when habits get done, which ones you favour, and the longest streak going.
+  const timed = inPeriod.filter((c) => c.at !== undefined).map((c) => (c.at! < 4 * 60 ? c.at! + 24 * 60 : c.at!));
+  const averageTime = timed.length ? Math.round(timed.reduce((a, b) => a + b, 0) / timed.length) % (24 * 60) : null;
+  const favorite = [...habits].sort((a, b) => b.done - a.done || b.rate - a.rate)[0] ?? null;
+  const leastFavorite =
+    [...habits].filter((h) => h !== favorite).sort((a, b) => a.rate - b.rate || a.done - b.done)[0] ?? null;
+  const longestStreak = quests
+    .filter((q) => q.active)
+    .map((quest) => ({ quest, days: habitStreak(quest, completions, restDays, today) }))
+    .filter((h) => h.days > 0)
+    .sort((a, b) => b.days - a.days)[0] ?? null;
+
+  const kept = weekdays.filter((w) => w.due > 0 && w.rate !== null);
+  const bestWeekday = [...kept].sort((a, b) => b.rate! - a.rate! || b.done - a.done)[0] ?? null;
+  const worstWeekday = kept.length > 1 ? ([...kept].sort((a, b) => a.rate! - b.rate! || a.done - b.done)[0] ?? null) : null;
+  const peak = [...timeOfDay].sort((a, b) => b.count - a.count)[0];
+  const atTimes = inPeriod.filter((c) => c.at !== undefined).map((c) => c.at!);
+  const lateTimes = atTimes.map((m) => (m < 4 * 60 ? m + 24 * 60 : m));
+  // Before 4 AM counts as the night before, never the earliest of the day.
+  const dayTimes = atTimes.filter((m) => m >= 4 * 60);
+  const firstDone = inPeriod.reduce((min, c) => (c.date < min ? c.date : min), today);
+  const perDayCount = new Map<string, number>();
+  for (const c of inPeriod) perDayCount.set(c.date, (perDayCount.get(c.date) ?? 0) + 1);
+  const busiest = [...perDayCount].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? 1 : -1))[0];
+  const allTime = new Map<string, number>();
+  for (const c of completions) allTime.set(c.questId, (allTime.get(c.questId) ?? 0) + 1);
+  const topAllTime = quests
+    .filter((q) => q.active && (allTime.get(q.id) ?? 0) > 0)
+    .sort((a, b) => (allTime.get(b.id) ?? 0) - (allTime.get(a.id) ?? 0))[0];
+
   return {
     period,
     overall: { current, previous, change: change(current, previous) },
@@ -160,11 +222,28 @@ export function stats(
     topHabits,
     slipping,
     questsDone: inPeriod.length,
+    insights: {
+      averageTime,
+      favorite,
+      leastFavorite,
+      longestStreak,
+      bestWeekday,
+      worstWeekday: worstWeekday === bestWeekday ? null : worstWeekday,
+      peakTime: peak && peak.count > 0 ? peak.label : null,
+      earliest: dayTimes.length ? Math.min(...dayTimes) : null,
+      latest: lateTimes.length ? Math.max(...lateTimes) % (24 * 60) : null,
+      perfectDays: [...tally.values()].filter((t) => t.due > 0 && t.done >= t.due).length,
+      busiestDay: busiest ? { date: busiest[0], count: busiest[1] } : null,
+      perDay: inPeriod.length / Math.max(1, daysBetween(firstDone, today) + 1),
+      activeHabits: quests.filter((q) => q.active).length,
+      allTimeFavorite: topAllTime ? { quest: topAllTime, count: allTime.get(topAllTime.id)! } : null,
+      allTimeDone: completions.length,
+    },
   };
 }
 
 /** Due and done quest-days for each day from `start` to today, counted as consistency() counts them. */
-function dailyTally(
+export function dailyTally(
   quests: Quest[],
   completions: Completion[],
   restDays: RestDay[],
@@ -194,20 +273,14 @@ function dailyTally(
 /** "9/14" for a date key. */
 const shortDate = (key: string) => `${Number(key.slice(5, 7))}/${Number(key.slice(8, 10))}`;
 
-/** The period cut into bars: 7 days, the last 5 weeks (the month), or the last 12 months (the year). */
+/** The period cut into bars: one a day for the week and the month (30 days), one a month for the year. */
 export function slices(period: StatsPeriod, start: string, today: string): { label: string; from: string; to: string }[] {
-  if (period === 'week') {
+  if (period !== 'year') {
     const out = [];
-    for (let day = start; day <= today; day = addDays(day, 1)) out.push({ label: WEEKDAY[dayOfWeek(day)], from: day, to: day });
+    for (let day = start; day <= today; day = addDays(day, 1)) {
+      out.push({ label: period === 'week' ? WEEKDAY[dayOfWeek(day)] : shortDate(day), from: day, to: day });
+    }
     return out;
-  }
-  if (period === 'month') {
-    // Five 6-day slices make 30 days, oldest first.
-    return [4, 3, 2, 1, 0].map((k) => {
-      const to = addDays(today, -6 * k);
-      const from = addDays(to, -5);
-      return { label: shortDate(from), from, to };
-    });
   }
   // Twelve calendar months, ending with this one.
   const [y, m] = today.split('-').map(Number);

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Consistency } from '@/game';
 import type { ProgressSummary } from '@/store/selectors';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, spacing, windowStyle } from '@/theme';
 
 export function formatRate(c: Consistency): string {
   return c.rate === null ? '—' : `${Math.round(c.rate * 100)}%`;
@@ -65,11 +65,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   main: { flex: 1, gap: 2 },
-  label: { color: colors.textMuted, fontSize: 14, fontFamily: fonts.bold, letterSpacing: 1 },
-  big: { fontSize: 44, fontFamily: fonts.bold, fontVariant: ['tabular-nums'] },
+  label: { color: colors.textMuted, fontSize: fs(14), fontFamily: fonts.bold, letterSpacing: ls(1) },
+  big: { fontSize: fs(44), fontFamily: fonts.bold, fontVariant: ['tabular-nums'] },
   change: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
   side: { gap: spacing.sm },
   stat: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  statValue: { color: colors.text, fontSize: 21, fontFamily: fonts.bold, fontVariant: ['tabular-nums'] },
+  statValue: { color: colors.text, fontSize: fs(21), fontFamily: fonts.bold, fontVariant: ['tabular-nums'] },
   statLabel: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
 });

@@ -4,10 +4,15 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Roll } from '@/components/world/lore-scroll';
 import { haptics } from '@/haptics';
 import { COMPANIONS } from '@/story/companions';
-import { FRAME, colors, fonts, spacing } from '@/theme';
+import { MODERN, PIXEL_FRAME as FRAME, colors as themeColors, fonts, spacing } from '@/theme';
+import { THEMES } from '@/theme/palettes';
+
 import { MEMORIES, PER_SEASON, SEASONS, ownMemories, seasonMemories, type Memory } from '@/world/memories';
 import { requirementLabel } from '@/world/progress';
 import { useWorldProgress } from '@/world/use-progress';
+
+/** Always parchment: under Calm the scroll keeps the Scroll theme's paper and ink. */
+const colors = MODERN ? THEMES.scroll.colors : themeColors;
 
 /**
  * The World menu's second scroll: the hidden memories you've found, to read

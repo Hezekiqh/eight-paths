@@ -6,7 +6,7 @@ import { PixelIcon } from '@/components/pixel-icon';
 import { HP_COLORS } from '@/components/player-card';
 import { POTION_BELOW, POTION_TO } from '@/game/regulator';
 import { haptics } from '@/haptics';
-import { fonts, spacing } from '@/theme';
+import { fonts, fs, ls, spacing } from '@/theme';
 
 /** The Keeper hands over a potion: the bar fell below 20, and it's back at 50. */
 export default function RegulatorPotion() {
@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   bottom: { padding: spacing.lg, gap: spacing.xl },
   potion: { alignItems: 'center', gap: spacing.sm },
-  restored: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 28, letterSpacing: 1 },
+  restored: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: fs(28), letterSpacing: ls(1) },
   dialogue: {
     borderWidth: 3,
     borderColor: '#FFFFFF',
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     gap: 4,
   },
-  speaker: { color: '#FFD27A', fontFamily: fonts.bold, fontSize: 18, letterSpacing: 2 },
+  speaker: { color: '#FFD27A', fontFamily: fonts.bold, fontSize: fs(18), letterSpacing: ls(2) },
   line: { color: '#FFFFFF', fontFamily: fonts.dialogue, fontSize: 18, lineHeight: 28 },
   choice: { color: '#FFFFFF', fontFamily: fonts.dialogue, fontSize: 18, lineHeight: 26, marginTop: spacing.md },
   pressed: { color: '#FFD27A' },

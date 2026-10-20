@@ -1,4 +1,4 @@
-import { DIMENSIONS, toDateKey } from '@/game';
+import { toDateKey } from '@/game';
 import { usePremium } from '@/premium/store';
 
 import { useGameStore, initialData } from '../index';
@@ -33,10 +33,10 @@ function start() {
 }
 
 describe('game store', () => {
-  it('starts a game at level 5 with 1 rest token and daily quests', () => {
+  it('starts a game at level 5 with no rest tokens and daily quests', () => {
     start();
     const s = useGameStore.getState();
-    expect(s.player).toMatchObject({ name: 'Ada', classDimension: 'intellectual', restTokens: 1, onboardedAt: today });
+    expect(s.player).toMatchObject({ name: 'Ada', classDimension: 'intellectual', restTokens: 0, onboardedAt: today });
     const [tutorial, ...starters] = s.quests;
     expect(tutorial).toMatchObject({ id: 'tutorial', dimension: 'intellectual', repeatDays: [], active: true });
     expect(starters.every((q) => q.repeatDays.length === 7)).toBe(true);
@@ -231,17 +231,17 @@ describe('game store', () => {
     expect(s.completions).toHaveLength(1);
   });
 
-  it('settles a missed habit with a rest token', () => {
+  it('settles a missed habit without saving it: the streak ends, no rest day is added', () => {
     start();
     // Quests are stamped with the real clock; date them from the start of this test's game.
     useGameStore.setState((st) => ({ quests: st.quests.map((q) => ({ ...q, createdAt: `${today}T08:00:00.000Z` })) }));
     const read = useGameStore.getState().quests.find((q) => q.title === 'Read 20 min')!;
     useGameStore.getState().toggleQuest(read.id, today);
-    // The 26th started Read's streak; missing it on the 27th would break it. Move had none to save.
+    // The 26th started Read's streak; missing it on the 27th breaks it, with no token to save it.
     useGameStore.getState().settle('2026-09-28');
     const s = useGameStore.getState();
     expect(s.player?.restTokens).toBe(0);
-    expect(s.restDays).toEqual([{ date: '2026-09-27', dimension: 'intellectual', questId: read.id }]);
+    expect(s.restDays).toEqual([]);
     expect(s.lastSettledDate).toBe('2026-09-27');
   });
 });
@@ -362,7 +362,7 @@ describe('loading a saved game', () => {
     expect(objectives().boosted).toEqual([]);
   });
 
-  it('gives a grace day, or bonus XP when tokens are full', () => {
+  it('rewards the grace objective with bonus XP, never a rest token', () => {
     start();
     const move = useGameStore.getState().quests.find((q) => q.title === 'Move 30 min')!;
     const days = ['2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25'];
@@ -370,11 +370,10 @@ describe('loading a saved game', () => {
     const grace = selectObjectives(useGameStore.getState(), today).weekly[0];
     expect(grace.progress).toBe(5);
 
-    useGameStore.setState((s) => ({ player: { ...s.player!, restTokens: 3 } }));
     const reward = useGameStore.getState().claimObjective(grace.id, today)!;
     expect(reward.title).toMatch(/XP/);
     expect(useGameStore.getState().xpGrants).toHaveLength(1);
-    expect(useGameStore.getState().player!.restTokens).toBe(3);
+    expect(useGameStore.getState().player!.restTokens).toBe(0);
   });
 
   it('never grants a character just by showing one (the dev test buttons are visual only)', () => {
@@ -465,23 +464,13 @@ describe('loading a saved game', () => {
     expect(levelled).toEqual([true, false, true]);
   });
 
-  it('reports overall level-ups and makes every tenth level a milestone', () => {
+  it('has no overall level: completing habits reports Path and character progress only', () => {
     start();
-    // Overall level 10 takes 10 tasks (2 a level from 5), spread out to stay under each Path's daily cap.
-    for (let i = 0; i < 10; i += 1) {
-      useGameStore
-        .getState()
-        .addQuest({ title: `Q${i}`, dimension: DIMENSIONS[i % 8], repeatDays: [0, 1, 2, 3, 4, 5, 6] });
-    }
-    const ids = useGameStore
-      .getState()
-      .quests.slice(-10)
-      .map((q) => q.id);
-    const outcomes = ids.map((id) => useGameStore.getState().toggleQuest(id, today));
-    const ups = outcomes.map((o) => (o.kind === 'completed' ? o.overallLevelUp : undefined));
-    expect(ups).toEqual([null, 6, null, 7, null, 8, null, 9, null, 10]);
-    const last = outcomes[9];
-    expect(last.kind === 'completed' && last.milestone?.title).toBe('Level 10');
+    useGameStore.getState().addQuest({ title: 'Run', dimension: 'physical', repeatDays: [0, 1, 2, 3, 4, 5, 6] });
+    const id = useGameStore.getState().quests.at(-1)!.id;
+    const outcome = useGameStore.getState().toggleQuest(id, today);
+    expect(outcome.kind).toBe('completed');
+    expect(outcome).not.toHaveProperty('overallLevelUp');
   });
 
   it('starts with nobody met, wakes the class hero with the first habit, then the chosen hero, and meets the rest', () => {

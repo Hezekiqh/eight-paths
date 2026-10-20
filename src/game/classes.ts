@@ -140,3 +140,18 @@ export const CLASSES: Record<Dimension, ClassInfo> = {
     starterHabits: ['Time outdoors', 'Walk or bike instead of drive', 'Tidy your space', 'Recycle'],
   },
 };
+
+/**
+ * The eight elements of wellness the Paths stand for, in a line each: what the
+ * habit creator explains during the Keeper's tour, before any class talk.
+ */
+export const WELLNESS: Record<Dimension, string> = {
+  physical: 'Physical wellness: moving your body, sleeping well, eating well and caring for your health.',
+  financial: 'Financial wellness: feeling secure about money, today and for the future.',
+  intellectual: 'Intellectual wellness: keeping your mind curious, learning and creating.',
+  spiritual: 'Spiritual wellness: purpose, meaning and the values you live by.',
+  emotional: 'Emotional wellness: understanding your feelings and coping with stress.',
+  social: 'Social wellness: friendships, family and a sense of belonging.',
+  occupational: 'Occupational wellness: satisfaction and growth in the work you do.',
+  environmental: 'Environmental wellness: calm, healthy surroundings, at home and outdoors.',
+};

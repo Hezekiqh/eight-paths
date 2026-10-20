@@ -6,7 +6,7 @@ import { SIGNATURE_LEVEL, signatureOf } from './signatures';
 
 // What a character gains in the World from levelling up, for the level-up
 // screen: a little more reach every level, and their moves at Lv 10 and 20 (or their signature).
-// Hearts aren't theirs: the whole party shares them (your overall level, and heart pieces).
+// Hearts aren't theirs: the whole party shares them (your average Path level, and heart pieces).
 
 /** What changed going from Lv `from` to Lv `to`, biggest news first. */
 export function levelPerks(id: CharacterId, from: number, to: number): string[] {

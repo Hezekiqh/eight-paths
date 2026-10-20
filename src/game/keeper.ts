@@ -73,7 +73,7 @@ export const KEEPER_LINES: KeeperLine[] = [
     c2: "It's late, {name}, and your {streak}-day streak ends at midnight. One quest.",
     c3: "I don't usually knock this late. {streak} days is worth knocking for.",
     c4: 'An hour and a half until midnight. Your {streak} days are still yours to keep.',
-    c5: 'No rest tokens left, {name}. One quest before midnight keeps all {streak} days.',
+    c5: 'Last call, {name}. One quest before midnight keeps all {streak} days.',
     c6: 'The lantern is nearly out. So is today. {streak} days, one quest.',
   }),
   ...lines('halfTime', {

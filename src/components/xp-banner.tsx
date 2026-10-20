@@ -19,7 +19,7 @@ import { HP_COLOR } from '@/components/player-card';
 import { useGameStore } from '@/store';
 import { COMPANIONS } from '@/story/companions';
 import type { Milestone } from '@/store';
-import { colors, fonts, radius, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, radius, spacing, windowStyle } from '@/theme';
 
 const FADE_IN_MS = 300;
 const FILL_MS = 1400;
@@ -171,8 +171,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
-  title: { flex: 1, color: colors.text, fontSize: 22, fontFamily: fonts.bold },
-  gain: { fontSize: 22, fontFamily: fonts.bold },
+  title: { flex: 1, color: colors.text, fontSize: fs(22), fontFamily: fonts.bold },
+  gain: { fontSize: fs(22), fontFamily: fonts.bold },
   track: {
     height: 12,
     backgroundColor: colors.cardRaised,
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
   },
   milestoneText: { flex: 1, gap: 2 },
-  milestoneTitle: { color: colors.text, fontSize: 21, fontFamily: fonts.bold },
+  milestoneTitle: { color: colors.text, fontSize: fs(21), fontFamily: fonts.bold },
   milestoneDetail: {
     color: colors.textMuted,
     fontFamily: fonts.regular,

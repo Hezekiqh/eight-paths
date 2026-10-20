@@ -8,7 +8,7 @@ import { premiumEnabled } from '@/premium/config';
 import { usePremium } from '@/premium/store';
 import { useHp, useRegulatorActive } from '@/regulator/hooks';
 import { useRegulator } from '@/regulator/store';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, spacing, windowStyle } from '@/theme';
 import { showDialog } from '@/components/dialog';
 
 /** The Regulator's purple: set apart from every other setting. */
@@ -85,12 +85,12 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   text: { flex: 1, gap: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  title: { color: colors.text, fontSize: 21, fontFamily: fonts.semibold },
+  title: { color: colors.text, fontSize: fs(21), fontFamily: fonts.semibold },
   badge: {
     borderWidth: 1,
     fontFamily: fonts.bold,
-    fontSize: 11,
-    letterSpacing: 1,
+    fontSize: fs(11),
+    letterSpacing: ls(1),
     paddingHorizontal: 4,
   },
   subtitle: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },

@@ -2,7 +2,7 @@ import type { PropsWithChildren, ReactNode, Ref } from 'react';
 import { ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, fonts, spacing } from '@/theme';
+import { colors, fonts, fs, spacing } from '@/theme';
 
 /** Every tab opens on its name, in the same place and size (see ScreenTitle). */
 type Props = PropsWithChildren<{
@@ -43,5 +43,5 @@ const styles = StyleSheet.create({
   // The same height with or without a button, so titles sit level from tab to tab.
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
   actionOnly: { justifyContent: 'flex-end' },
-  title: { flex: 1, color: colors.text, fontSize: 36, fontFamily: fonts.bold },
+  title: { flex: 1, color: colors.text, fontSize: fs(36), fontFamily: fonts.bold },
 });

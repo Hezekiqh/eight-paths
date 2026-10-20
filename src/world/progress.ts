@@ -1,12 +1,4 @@
-import {
-  BASE_XP,
-  CLASSES,
-  levelFromXp,
-  overallLevelFromXp,
-  tasksToNextOverallLevel,
-  xpToNextLevel,
-  type Dimension,
-} from '@/game';
+import { BASE_XP, CLASSES, DIMENSIONS, levelFromXp, xpToNextLevel, type Dimension } from '@/game';
 
 import { COMPANIONS, type CharacterId } from '@/story/companions';
 
@@ -15,12 +7,15 @@ import { GATE_FLAG } from './castle';
 import type { Facing, MapId } from './maps';
 
 // The World's only gates are the player's real levels (WORLDS.md): the road
-// onward opens with the overall level, and hard-to-reach places need a Path
-// level. This file says what each way out needs, and how far off the player is,
+// onward opens once several Paths have grown, and hard-to-reach places need a
+// Path level. This file says what each way out needs, and how far off the player is,
 // counted in real habits.
 
 export type Requirement =
-  | { kind: 'overall'; level: number }
+  /** Never locked. */
+  | { kind: 'open' }
+  /** `count` Paths (any of the eight) at this level or above: "three Paths at Lv 7". */
+  | { kind: 'paths'; count: number; level: number }
   | { kind: 'path'; dimension: Dimension; level: number }
   /** Any one Path at this level: "level up once, any way you like". */
   | { kind: 'anyPath'; level: number }
@@ -56,16 +51,17 @@ export const ARCHIVE_DOOR_LEVEL = 6;
 
 /**
  * After the door, the level gates and no more (author, Oct 4, 2026: Season 1 beatable over two or
- * three days; the story's the draw, habits are the fuel): the road north out of Warrior City and the
- * Royal Forest at Lv 10, and the king at Lv 15 (author, Oct 7, 2026: lowered from 18). The end of
- * Season 1 is at Lv 15 too (FINAL_GOAL; author, Oct 7, 2026: lowered from 20), about 20 habits from
- * the start. Overall, so any habit counts. A guard stands at each gate (gate-guards.ts). Recruiting
- * the core eight (Lv 6 on each one's Path, see meet.ts) fills the gaps.
+ * three days; the story's the draw, habits are the fuel). There is no overall level (author, Oct 19,
+ * 2026: only the characters' Path levels), so each gate asks for several Paths at a level: the road
+ * north out of Warrior City and the Royal Forest want three Paths at Lv 7 (about 9 habits; it was
+ * overall Lv 10, about 10), and the king wants all eight at Lv 7 (about 24; it was overall Lv 15,
+ * about 20). The end of Season 1 asks the same (FINAL_GOAL). A guard stands at each gate
+ * (gate-guards.ts). Recruiting the core eight (Lv 6 on each one's Path, see meet.ts) fills the gaps.
  */
-export const NORTH_ROAD_LEVEL = 10;
-export const KING_LEVEL = 15;
-/** The Royal Forest, west past the garden (author, Oct 7, 2026): Lv 10, like the road north. */
-export const FOREST_LEVEL = 10;
+export const NORTH_ROAD: Requirement = { kind: 'paths', count: 3, level: 7 };
+export const KING: Requirement = { kind: 'paths', count: 8, level: 7 };
+/** The Royal Forest, west past the garden (author, Oct 7, 2026): like the road north. */
+export const FOREST: Requirement = { kind: 'paths', count: 3, level: 7 };
 
 /**
  * To face the king you need the whole party (author, Oct 4, 2026): Brannoc above all (it's his
@@ -94,13 +90,13 @@ export const CULL_FERRY = 'cull-ferry';
 export const GRAVEYARD_GATE = 'graveyard-gate';
 
 /** Never locked. */
-const OPEN: Requirement = { kind: 'overall', level: 0 };
+const OPEN: Requirement = { kind: 'open' };
 
 /**
- * Season 1 ends at this overall level (author, Oct 7, 2026: lowered from 20 to the castle's Lv 15): 20 habits
- * of any kind. Later kingdoms arrive as new seasons, each with its own finish.
+ * Season 1 ends here (author, Oct 7, 2026: the castle's level): every Path at Lv 7. Later kingdoms arrive
+ * as new seasons, each with its own finish.
  */
-export const FINAL_GOAL = { kind: 'overall', level: 15 } as const satisfies Requirement;
+export const FINAL_GOAL = { kind: 'paths', count: 8, level: 7 } as const satisfies Requirement;
 
 export const EXITS: Exit[] = [
   {
@@ -117,7 +113,7 @@ export const EXITS: Exit[] = [
     tile: '=',
     label: 'The Archive door',
     to: { map: 'archive', x: 17, y: 11, facing: 'up' },
-    needs: { kind: 'overall', level: 0 },
+    needs: OPEN,
     back: true,
   },
   {
@@ -126,7 +122,7 @@ export const EXITS: Exit[] = [
     tile: 'D',
     label: 'The Waystation',
     to: { map: 'waystation', x: 5, y: 6, facing: 'up' },
-    needs: { kind: 'overall', level: 0 },
+    needs: OPEN,
     back: true,
   },
   {
@@ -135,7 +131,7 @@ export const EXITS: Exit[] = [
     tile: '=',
     label: 'The door',
     to: { map: 'courier-road', x: 18, y: 6, facing: 'down' },
-    needs: { kind: 'overall', level: 0 },
+    needs: OPEN,
     back: true,
   },
   {
@@ -144,7 +140,7 @@ export const EXITS: Exit[] = [
     tile: '<',
     label: 'The road west',
     to: { map: 'millbrook', x: 32, y: 7, facing: 'left' },
-    needs: { kind: 'overall', level: 0 },
+    needs: OPEN,
     back: true,
   },
   {
@@ -153,7 +149,7 @@ export const EXITS: Exit[] = [
     tile: '>',
     label: 'The road east',
     to: { map: 'courier-road', x: 1, y: 7, facing: 'right' },
-    needs: { kind: 'overall', level: 0 },
+    needs: OPEN,
     back: true,
   },
   {
@@ -666,7 +662,7 @@ export const EXITS: Exit[] = [
           hint: "Brannoc's armour hasn't fitted in five hundred years.",
         },
         ...WHOLE_PARTY,
-        { kind: 'overall', level: KING_LEVEL },
+        KING,
       ],
     },
     walk: true,
@@ -1164,7 +1160,7 @@ export const EXITS: Exit[] = [
     tile: '^',
     label: 'The road north',
     to: { map: 'cull-road', x: 1, y: 6, facing: 'right' },
-    needs: { kind: 'overall', level: NORTH_ROAD_LEVEL },
+    needs: NORTH_ROAD,
     walk: true,
   },
   {
@@ -1259,14 +1255,14 @@ export const EXITS: Exit[] = [
     walk: true,
   },
   // Brannoc's places (author, Oct 7, 2026): the Royal Forest, west past the garden, and the Painters'
-  // School by its gate. The school's open from the start; the forest at Lv 10. Nothing in the story waits on them.
+  // School by its gate. The school's open from the start; the forest with three Paths at Lv 7. Nothing in the story waits on them.
   {
     id: 'south-forest',
     from: 'south-road',
     tile: '<',
     label: 'The path into the trees',
     to: { map: 'royal-forest', x: 38, y: 12, facing: 'left' },
-    needs: { kind: 'overall', level: FOREST_LEVEL },
+    needs: FOREST,
     back: true,
     walk: true,
   },
@@ -1878,6 +1874,8 @@ export type Standing = {
   fraction: number;
   /** For something to do in the World rather than habits: how to do it. */
   hint?: string;
+  /** Several Paths count (`paths`): the habits go to the ones closest to the level. */
+  spread?: boolean;
 };
 
 /** XP still needed to climb from `progress` to `target`, one level at a time. */
@@ -1899,13 +1897,16 @@ export function standing(needs: Requirement, xp: XpTotals): Standing {
     const todo = parts.find((p) => !p.met);
     return todo ? { ...todo, met: false } : { ...parts[parts.length - 1], met: true };
   }
-  const overall = needs.kind === 'overall';
+  if (needs.kind === 'open') {
+    return { met: true, have: 0, need: 0, habitsLeft: 0, className: null, fraction: 1 };
+  }
+  const start = levelFromXp(0).level;
+  if (needs.kind === 'paths') return pathsStanding(needs, xp, start);
   // For "any Path", the Path closest to levelling counts.
   const pathXp = needs.kind === 'path' ? xp.byPath[needs.dimension] : Math.max(0, ...Object.values(xp.byPath));
-  const progress = overall ? overallLevelFromXp(xp.total) : levelFromXp(pathXp);
-  const xpFor = overall ? (l: number) => tasksToNextOverallLevel(l) * BASE_XP : xpToNextLevel;
-  const left = xpToReach(progress.level, progress.xpIntoLevel, needs.level, xpFor);
-  const whole = xpToReach(overallLevelFromXp(0).level, 0, needs.level, xpFor);
+  const progress = levelFromXp(pathXp);
+  const left = xpToReach(progress.level, progress.xpIntoLevel, needs.level, xpToNextLevel);
+  const whole = xpToReach(start, 0, needs.level, xpToNextLevel);
   return {
     met: xp.unlocked === true || progress.level >= needs.level,
     have: progress.level,
@@ -1916,9 +1917,35 @@ export function standing(needs: Requirement, xp: XpTotals): Standing {
   };
 }
 
-/** What a requirement is, in a few words: "Overall Lv 12" or "Warrior Lv 10". */
+/**
+ * "Three Paths at Lv 7": `have` counts the Paths there already, and the habits left are for the
+ * Paths nearest to it, so the cheapest way through is what's suggested.
+ */
+function pathsStanding(needs: { count: number; level: number }, xp: XpTotals, start: number): Standing {
+  const lefts = DIMENSIONS.map((d) => {
+    const p = levelFromXp(xp.byPath[d] ?? 0);
+    return xpToReach(p.level, p.xpIntoLevel, needs.level, xpToNextLevel);
+  }).sort((a, b) => a - b);
+  const have = lefts.filter((l) => l === 0).length;
+  const left = lefts.slice(0, needs.count).reduce((sum, l) => sum + l, 0);
+  const whole = needs.count * xpToReach(start, 0, needs.level, xpToNextLevel);
+  return {
+    met: xp.unlocked === true || have >= needs.count,
+    have: Math.min(have, needs.count),
+    need: needs.count,
+    habitsLeft: Math.ceil(left / BASE_XP),
+    className: null,
+    fraction: whole === 0 ? 1 : Math.min(1, 1 - left / whole),
+    spread: true,
+  };
+}
+
+/** What a requirement is, in a few words: "3 Paths at Lv 7", "Every Path at Lv 7" or "Warrior Lv 10". */
 export function describeRequirement(needs: Requirement): string {
-  if (needs.kind === 'overall') return `Overall Lv ${needs.level}`;
+  if (needs.kind === 'open') return 'Open';
+  if (needs.kind === 'paths') {
+    return needs.count >= DIMENSIONS.length ? `Every Path at Lv ${needs.level}` : `${needs.count} Paths at Lv ${needs.level}`;
+  }
   if (needs.kind === 'anyPath') return 'Level up once';
   if (needs.kind === 'flag') return needs.label;
   if (needs.kind === 'all') return needs.of.map(describeRequirement).join(' + ');
@@ -1927,21 +1954,26 @@ export function describeRequirement(needs: Requirement): string {
 
 /** The level part of a requirement, if it has one (an "all" counts its first level part). */
 export function levelPart(needs: Requirement): Requirement | null {
-  if (needs.kind === 'flag') return null;
+  if (needs.kind === 'flag' || needs.kind === 'open') return null;
   if (needs.kind === 'all') return needs.of.map(levelPart).find((r) => r !== null) ?? null;
   return needs;
 }
 
 /**
- * A requirement with where you stand: "Overall Lv 12 · you're Lv 9", "… ✓"
- * once met, and no level at all for something done in the World ("Raise the
- * portcullis"), which has none.
+ * A requirement with where you stand: "3 Paths at Lv 7 · you have 1",
+ * "Warrior Lv 10 · you're Lv 9", "… ✓" once met, and no level at all for
+ * something done in the World ("Raise the portcullis"), which has none.
  */
 export function requirementLabel(needs: Requirement, xp: XpTotals): string {
   const text = describeRequirement(needs);
   if (standing(needs, xp).met) return `${text} ✓`;
   const level = levelPart(needs);
-  return level ? `${text} · you're Lv ${standing(level, xp).have}` : text;
+  return level ? `${text} · ${whereYouStand(level, standing(level, xp))}` : text;
+}
+
+/** "you have 1 of 3" for a count of Paths, "you're Lv 9" for one Path. */
+export function whereYouStand(level: Requirement, s: Standing): string {
+  return level.kind === 'paths' ? `you have ${s.have} of ${s.need}` : `you're Lv ${s.have}`;
 }
 
 /** What to do about it, in real life: "Finish about 6 more habits. Any habit counts." */
@@ -1951,5 +1983,7 @@ export function howToProgress(s: Standing): string {
   const plural = s.habitsLeft === 1 ? '' : 's';
   return s.className
     ? `Finish about ${s.habitsLeft} more ${s.className} habit${plural}.`
-    : `Finish about ${s.habitsLeft} more habit${plural}. Any habit counts.`;
+    : s.spread
+      ? `Finish about ${s.habitsLeft} more habit${plural}, on the Paths closest to it.`
+      : `Finish about ${s.habitsLeft} more habit${plural}. Any habit counts.`;
 }

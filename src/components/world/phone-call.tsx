@@ -11,7 +11,7 @@ import Animated, {
 import { playSound } from '@/audio';
 import { Portrait } from '@/components/world/portrait';
 import { haptics } from '@/haptics';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, spacing, windowStyle } from '@/theme/pixel';
 
 /** How often it rings, in ms (one ring of scripts/ring-sound.mjs, then a pause). */
 const RING_EVERY = 2200;

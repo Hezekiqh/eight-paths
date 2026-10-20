@@ -1,21 +1,24 @@
-import { BASE_XP, emptyDimensionRecord, overallLevelFromXp } from '@/game';
+import { BASE_XP, DIMENSIONS, emptyDimensionRecord, levelFromXp } from '@/game';
 
 import { nextGoal, settersOf } from '../guide';
 import { MAPS, type MapId } from '../maps';
 import { EXITS, type Requirement, type XpTotals } from '../progress';
 
-/** Total XP that puts the overall level at exactly `level`. */
-function overallXpFor(level: number) {
+/** XP that puts one Path at exactly `level` (everyone starts at Lv 5). */
+function pathXpFor(level: number) {
   let xp = 0;
-  while (overallLevelFromXp(xp).level < level) xp += BASE_XP;
+  while (levelFromXp(xp).level < level) xp += BASE_XP;
   return xp;
 }
 
-/** Strong enough for every level gate, with these story flags done. */
-const strong = (flags: string[]): XpTotals => {
-  const total = overallXpFor(19);
-  return { total, byPath: { ...emptyDimensionRecord(0), physical: total }, flags };
+/** Every Path at this level, with these story flags done. */
+const pathsAt = (level: number, flags: string[]): XpTotals => {
+  const byPath = emptyDimensionRecord(pathXpFor(level));
+  return { total: pathXpFor(level) * DIMENSIONS.length, byPath, flags };
 };
+
+/** Strong enough for every level gate (every Path well past Lv 7), with these story flags done. */
+const strong = (flags: string[]): XpTotals => pathsAt(10, flags);
 
 const ALL = Object.keys(MAPS) as MapId[];
 const UP_TO_TOWN = ['cull-ferry', 'hall-portcullis', 'yard-plates', 'plush-won', 'checkpoint'];
@@ -61,7 +64,12 @@ describe('the next goal', () => {
       const n = e.needs;
       return n.kind === 'flag' ? [n.flag] : n.kind === 'all' ? n.of.flatMap((r) => flagsOf({ needs: r })) : [];
     });
-    const walked = { ...strong(every), total: overallXpFor(20) };
+    // one Path short of the season's level: the portal waits on the habits
+    const short = { ...strong(every), byPath: { ...strong(every).byPath, physical: pathXpFor(6) } };
+    expect(nextGoal('field-of-banners', ALL, short).line).toBe(
+      'Every Path at Lv 7: Finish about 2 more habits, on the Paths closest to it.',
+    );
+    const walked = strong(every);
     // Strong enough and every way walked: the portal is last, marked even from back in town.
     expect(nextGoal('field-of-banners', ALL, walked)).toMatchObject({ mark: { tag: 'The portal' }, line: 'Touch the portal' });
     expect(nextGoal('kingdom-town', ALL, walked).mark?.exitId).toBeDefined();

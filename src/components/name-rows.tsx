@@ -9,7 +9,7 @@ import { useSocial } from '@/social/store';
 import { USERNAME_RULES } from '@/social/username';
 import { useGameStore } from '@/store';
 import { usePlayer } from '@/store/hooks';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, spacing, windowStyle } from '@/theme';
 
 /** A settings row that opens in place into a name field, with Save and Cancel. */
 function NameRow({
@@ -129,7 +129,7 @@ export function NameRows({ color, divider }: { color: string; divider: ReactNode
 
 const styles = StyleSheet.create({
   editor: { padding: spacing.md, gap: spacing.sm },
-  label: { color: colors.text, fontFamily: fonts.bold, fontSize: 17 },
+  label: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(17) },
   input: { ...windowStyle, color: colors.text, fontFamily: fonts.regular, fontSize: 18, padding: spacing.md },
   hint: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
   error: { color: colors.danger },

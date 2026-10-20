@@ -3,8 +3,11 @@ import { isDueOn } from './schedule';
 import { habitStreak } from './streaks';
 import type { Completion, Quest, RestDay } from './types';
 
-export const STARTING_REST_TOKENS = 1;
-export const MAX_REST_TOKENS = 3;
+// Rest tokens are retired (author, Oct 19, 2026: too much, and clutter). None are given, earned
+// or spent, so a missed habit simply ends its streak; old saves keep the rest days already spent,
+// and skips still use rest days. The ledger stays so those records keep settling the same way.
+export const STARTING_REST_TOKENS = 0;
+export const MAX_REST_TOKENS = 0;
 export const DAYS_PER_TOKEN = 7;
 
 export type RestLedger = {

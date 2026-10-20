@@ -37,7 +37,7 @@ import {
   rarityLabel,
   type Rarity,
 } from '@/story/companions';
-import { fonts, spacing } from '@/theme';
+import { fonts, fs, ls, spacing } from '@/theme';
 import { CONFETTI, Confetto, Rays } from '@/components/level-up';
 
 // The hatch plays the same beats as the hatch videos (scripts/hatch-video.mjs),
@@ -751,8 +751,8 @@ const styles = StyleSheet.create({
   sparkleSlot: { position: 'absolute', width: 0, height: 0, alignItems: 'center', justifyContent: 'center' },
   sparkle: { position: 'absolute', color: '#FDE68A' },
   top: { position: 'absolute', left: spacing.lg, right: spacing.lg, alignItems: 'center', gap: spacing.xs },
-  headline: { color: WHITE, fontFamily: fonts.bold, letterSpacing: 1, textAlign: 'center', ...shadow },
-  name: { fontFamily: fonts.bold, letterSpacing: 2, ...shadow },
+  headline: { color: WHITE, fontFamily: fonts.bold, letterSpacing: ls(1), textAlign: 'center', ...shadow },
+  name: { fontFamily: fonts.bold, letterSpacing: ls(2), ...shadow },
   stars: { color: WHITE, letterSpacing: 4, ...shadow },
   band: {
     position: 'absolute',
@@ -763,7 +763,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     backgroundColor: 'rgba(7, 6, 11, 0.78)',
   },
-  number: { fontFamily: fonts.bold, fontSize: 20, fontVariant: ['tabular-nums'], ...shadow },
+  number: { fontFamily: fonts.bold, fontSize: fs(20), fontVariant: ['tabular-nums'], ...shadow },
   title: { color: WHITE, fontFamily: fonts.dialogue, fontSize: 16, lineHeight: 24, textAlign: 'center' },
   detail: { color: WHITE, fontFamily: fonts.regular, fontSize: 14, ...shadow },
   redo: {
@@ -774,7 +774,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     backgroundColor: 'rgba(0,0,0,0.45)',
   },
-  redoText: { color: WHITE, fontFamily: fonts.bold, fontSize: 20, letterSpacing: 1 },
+  redoText: { color: WHITE, fontFamily: fonts.bold, fontSize: fs(20), letterSpacing: ls(1) },
   hint: { color: '#D8D2E6', fontFamily: fonts.regular, fontSize: 13, marginTop: spacing.sm, ...shadow },
   entryStage: {
     ...StyleSheet.absoluteFill,
@@ -798,8 +798,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
     paddingBottom: spacing.sm,
   },
-  entryLabel: { color: '#B9B3C9', fontFamily: fonts.bold, fontSize: 16, letterSpacing: 2 },
-  entryNumber: { fontFamily: fonts.bold, fontSize: 26, fontVariant: ['tabular-nums'] },
+  entryLabel: { color: '#B9B3C9', fontFamily: fonts.bold, fontSize: fs(16), letterSpacing: ls(2) },
+  entryNumber: { fontFamily: fonts.bold, fontSize: fs(26), fontVariant: ['tabular-nums'] },
   entryTop: { flexDirection: 'row', gap: spacing.lg },
   entrySprite: {
     width: 32 * 3 + 32,
@@ -811,10 +811,10 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
   },
   entryStats: { flex: 1, gap: 3 },
-  entryName: { color: WHITE, fontFamily: fonts.bold, fontSize: 30 },
+  entryName: { color: WHITE, fontFamily: fonts.bold, fontSize: fs(30) },
   entryFullName: { color: '#B9B3C9', fontFamily: fonts.regular, fontSize: 13, marginBottom: spacing.xs },
   entryRow: { flexDirection: 'row', gap: spacing.sm },
-  entryRowLabel: { width: 62, color: '#8C86A0', fontFamily: fonts.bold, fontSize: 14, letterSpacing: 1 },
+  entryRowLabel: { width: 62, color: '#8C86A0', fontFamily: fonts.bold, fontSize: fs(14), letterSpacing: ls(1) },
   entryRowValue: { flex: 1, color: WHITE, fontFamily: fonts.regular, fontSize: 13 },
   entryLore: { borderTopWidth: 2, paddingTop: spacing.md, gap: spacing.md },
   entryBio: { color: WHITE, fontFamily: fonts.dialogue, fontSize: 16, lineHeight: 24 },

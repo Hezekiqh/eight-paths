@@ -6,8 +6,8 @@ import { PixelIcon } from '@/components/pixel-icon';
 import { haptics } from '@/haptics';
 import { premiumEnabled } from '@/premium/config';
 import { usePremium } from '@/premium/store';
-import { THEME_ID, THEMES, colors, fonts, radius, setTheme, spacing, type ThemeId } from '@/theme';
-import { DEFAULT_THEME } from '@/theme/palettes';
+import { THEMES, THEME_ID, colors, fonts, fs, radius, setTheme, spacing, type ThemeId } from '@/theme';
+import { FREE_THEMES } from '@/theme/palettes';
 
 /** A tiny window drawn in the theme's own colours: background, frame, text and class dots. */
 function Swatch({ id }: { id: ThemeId }) {
@@ -32,14 +32,14 @@ function Swatch({ id }: { id: ThemeId }) {
 }
 
 /**
- * Every theme. Free players have the default (and keep whichever theme they
- * already had); Premium unlocks the rest. Picking one saves it and restarts
+ * Every theme. Free players have Calm and Scroll (and keep whichever theme
+ * they already had); Premium unlocks the rest. Picking one saves it and restarts
  * the app so every screen redraws in the new colours.
  */
 export function ThemePicker() {
   const [applying, setApplying] = useState<ThemeId | null>(null);
   const premium = usePremium((s) => s.premium);
-  const locked = (id: ThemeId) => premiumEnabled && !premium && id !== DEFAULT_THEME && id !== THEME_ID;
+  const locked = (id: ThemeId) => premiumEnabled && !premium && !FREE_THEMES.includes(id) && id !== THEME_ID;
 
   const choose = (id: ThemeId) => {
     if (id === THEME_ID || applying) return;
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   swatchDot: { width: 5, height: 5 },
   swatchButton: { height: 5, width: 24, alignSelf: 'flex-end', marginTop: 3 },
   body: { flex: 1, gap: 2 },
-  name: { color: colors.text, fontFamily: fonts.bold, fontSize: 22 },
+  name: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(22) },
   description: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13 },
   note: { color: colors.textFaint, fontFamily: fonts.regular, fontSize: 13, marginTop: spacing.xs },
 });

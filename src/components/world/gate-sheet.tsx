@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptics } from '@/haptics';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, spacing, windowStyle } from '@/theme/pixel';
 
 type Props = {
   /** What the gate needs and where you stand (gate-guards.ts gatePrompt). */

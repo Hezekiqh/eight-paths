@@ -8,7 +8,7 @@ import { CLASSES, DIMENSIONS, type Dimension } from '@/game';
 import type { CollectionEntry } from '@/store/selectors';
 import { RARITY_TIERS, formatNumber, type Alignment, type Rarity } from '@/story/companions';
 import { haptics } from '@/haptics';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, spacing, windowStyle } from '@/theme';
 
 const COLUMNS = 3;
 const ROWS = 3;
@@ -265,12 +265,12 @@ const styles = StyleSheet.create({
   lockedCard: { borderColor: colors.border, borderStyle: 'dashed' },
   pressed: { transform: [{ translateY: 2 }], opacity: 0.85 },
   cardTop: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 18 },
-  number: { flex: 1, fontFamily: fonts.bold, fontSize: 13, fontVariant: ['tabular-nums'] },
-  copies: { fontFamily: fonts.bold, fontSize: 14 },
+  number: { flex: 1, fontFamily: fonts.bold, fontSize: fs(13), fontVariant: ['tabular-nums'] },
+  copies: { fontFamily: fonts.bold, fontSize: fs(14) },
   portrait: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   // An oval of shadow the hero stands on.
   plinth: { position: 'absolute', bottom: -3, width: 58, height: 12, borderRadius: 29 },
-  name: { color: colors.text, fontFamily: fonts.bold, fontSize: 14, marginTop: spacing.xs },
+  name: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(14), marginTop: spacing.xs },
   lockedName: { color: colors.textFaint },
   stars: { color: colors.accent, fontSize: 11, letterSpacing: 1 },
   chips: { gap: spacing.xs, paddingHorizontal: spacing.sm, paddingTop: spacing.sm },
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 2,
   },
-  chipText: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 14 },
+  chipText: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(14) },
   empty: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14, textAlign: 'center', padding: spacing.xl },
   pager: {
     flexDirection: 'row',
@@ -295,5 +295,5 @@ const styles = StyleSheet.create({
   },
   dot: { width: 6, height: 6, backgroundColor: colors.border },
   dotActive: { backgroundColor: colors.accent, width: 12 },
-  pageText: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 13, marginLeft: spacing.xs },
+  pageText: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(13), marginLeft: spacing.xs },
 });

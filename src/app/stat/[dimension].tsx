@@ -7,7 +7,7 @@ import { formatRate } from '@/components/progress-strip';
 import { XpBar } from '@/components/xp-bar';
 import { DIMENSIONS, type Dimension } from '@/game';
 import { useDimensionStats, useToday } from '@/store/hooks';
-import { colors, fonts, radius, spacing } from '@/theme';
+import { colors, fonts, fs, ls, radius, spacing } from '@/theme';
 
 function isDimension(value: unknown): value is Dimension {
   return typeof value === 'string' && (DIMENSIONS as readonly string[]).includes(value);
@@ -87,15 +87,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.cardRaised,
   },
-  stat: { fontFamily: fonts.bold, fontSize: 34, letterSpacing: 1 },
+  stat: { fontFamily: fonts.bold, fontSize: fs(34), letterSpacing: ls(1) },
   sub: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14 },
   meaning: { color: colors.text, fontFamily: fonts.regular, fontSize: 16, lineHeight: 23 },
   numbers: { gap: spacing.sm },
   levelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  level: { color: colors.text, fontFamily: fonts.bold, fontSize: 20 },
+  level: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(20) },
   xp: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14, fontVariant: ['tabular-nums'] },
   facts: { flexDirection: 'row', gap: spacing.lg, flexWrap: 'wrap' },
   fact: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14 },
-  factBig: { fontFamily: fonts.bold, fontSize: 20 },
+  factBig: { fontFamily: fonts.bold, fontSize: fs(20) },
   consistency: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
 });

@@ -12,7 +12,7 @@ import { useSocial } from '@/social/store';
 import { founderLabel } from '@/social/username';
 import { ROSTER, isCharacterId } from '@/story/companions';
 import { useClassInfo } from '@/store/hooks';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, spacing, windowStyle } from '@/theme';
 import { showDialog } from '@/components/dialog';
 
 const COLUMNS = 5;
@@ -82,9 +82,12 @@ export default function FriendScreen() {
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={styles.name}>{friend.username}</Text>
           <Text style={styles.body}>
-            Lv {friend.level}
-            {friend.daysShownUp !== null ? ` · ${friend.daysShownUp} days shown up` : ''}
-            {friend.streak !== null ? ` · ${friend.streak}-day streak` : ''}
+            {[
+              friend.daysShownUp !== null ? `${friend.daysShownUp} days shown up` : null,
+              friend.streak !== null ? `${friend.streak}-day streak` : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </Text>
           {friend.founderNumber !== null && (
             <Text style={[styles.badge, { color, borderColor: color }]}>
@@ -163,7 +166,7 @@ export default function FriendScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, gap: spacing.md, paddingBottom: spacing.xxl },
-  back: { fontFamily: fonts.bold, fontSize: 18 },
+  back: { fontFamily: fonts.bold, fontSize: fs(18) },
   card: {
     ...windowStyle,
     borderWidth: 3,
@@ -172,17 +175,17 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     alignItems: 'center',
   },
-  name: { color: colors.text, fontFamily: fonts.bold, fontSize: 28 },
+  name: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(28) },
   body: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
   badge: {
     alignSelf: 'flex-start',
     borderWidth: 2,
     paddingHorizontal: spacing.sm,
     fontFamily: fonts.bold,
-    fontSize: 15,
-    letterSpacing: 1,
+    fontSize: fs(15),
+    letterSpacing: ls(1),
   },
-  section: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 16, letterSpacing: 1.5, marginTop: spacing.lg },
+  section: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(16), letterSpacing: ls(1.5), marginTop: spacing.lg },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   cell: { alignItems: 'center', justifyContent: 'flex-end' },
   list: { ...windowStyle },

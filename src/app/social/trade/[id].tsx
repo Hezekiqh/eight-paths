@@ -13,7 +13,7 @@ import { MAX_SIDE, countCopies, describeSide, giveable, listCopies, type Copies 
 import { useGameStore } from '@/store';
 import { useClassInfo } from '@/store/hooks';
 import { COMPANIONS, RARITY_TIERS, ROSTER, type CharacterId } from '@/story/companions';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, spacing, windowStyle } from '@/theme';
 import { worldHero } from '@/world/hero';
 import { useWorldStore } from '@/world/store';
 import { showDialog } from '@/components/dialog';
@@ -242,16 +242,16 @@ function Picker({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, gap: spacing.md, paddingBottom: spacing.xxl },
-  back: { fontFamily: fonts.bold, fontSize: 18 },
-  title: { color: colors.text, fontFamily: fonts.bold, fontSize: 28 },
+  back: { fontFamily: fonts.bold, fontSize: fs(18) },
+  title: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(28) },
   body: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
   hint: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, marginTop: spacing.md },
   summary: { ...windowStyle, borderWidth: 3, padding: spacing.md, gap: spacing.xs },
   summaryLine: { color: colors.text, fontFamily: fonts.regular, fontSize: 16, lineHeight: 22 },
   summaryLabel: { color: colors.textMuted, fontFamily: fonts.bold },
-  section: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 16, letterSpacing: 1.5, marginTop: spacing.md },
+  section: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(16), letterSpacing: ls(1.5), marginTop: spacing.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   cell: { ...windowStyle, borderWidth: 2, alignItems: 'center', paddingBottom: spacing.xs },
-  cellName: { color: colors.text, fontFamily: fonts.bold, fontSize: 13 },
+  cellName: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(13) },
   cellMeta: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12 },
 });

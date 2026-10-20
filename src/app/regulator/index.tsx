@@ -28,7 +28,7 @@ import { useHp, useSurveyDue, useTrackedStimuli } from '@/regulator/hooks';
 import { MODES, MODE_HINTS } from '@/regulator/modes';
 import { useRegulator } from '@/regulator/store';
 import { useToday } from '@/store/hooks';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, fs, ls, spacing, windowStyle } from '@/theme';
 import { showDialog } from '@/components/dialog';
 
 /** The Dopamine Regulator's own screen, pushed from Stats. Everything here stays on this phone. */
@@ -38,7 +38,7 @@ export default function DopamineRegulatorScreen() {
   // Opened from Settings or from the HP bar on Today; Back returns there.
   const { from } = useLocalSearchParams<{ from?: string }>();
   const header = (
-    <BackHeader title="Dopamine Regulator" back={from === 'settings' ? 'Settings' : 'Today'} color={REGULATOR_COLOR} />
+    <BackHeader title="Dopamine Regulator" back={from === 'settings' ? 'Settings' : 'Home'} color={REGULATOR_COLOR} />
   );
   const enabled = useRegulator((s) => s.enabled);
   const onboarded = useRegulator((s) => s.onboarded);
@@ -235,9 +235,9 @@ const styles = StyleSheet.create({
   tight: { padding: spacing.md },
   list: { ...windowStyle, overflow: 'hidden' },
   pad: { padding: spacing.lg },
-  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 15, letterSpacing: 1 },
-  section: { color: colors.textMuted, fontSize: 16, fontFamily: fonts.bold, letterSpacing: 1.2, marginTop: spacing.sm },
-  big: { color: colors.text, fontFamily: fonts.bold, fontSize: 52, fontVariant: ['tabular-nums'] },
+  label: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(15), letterSpacing: ls(1) },
+  section: { color: colors.textMuted, fontSize: fs(16), fontFamily: fonts.bold, letterSpacing: ls(1.2), marginTop: spacing.sm },
+  big: { color: colors.text, fontFamily: fonts.bold, fontSize: fs(52), fontVariant: ['tabular-nums'] },
   bigOf: { color: colors.textMuted, fontSize: 26 },
   body: { color: colors.text, fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
   small: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   stimulusName: { color: colors.text, fontFamily: fonts.regular, fontSize: 16, flex: 1 },
-  stimulusCost: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: 17, fontVariant: ['tabular-nums'] },
+  stimulusCost: { color: colors.textMuted, fontFamily: fonts.bold, fontSize: fs(17), fontVariant: ['tabular-nums'] },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   privacy: { color: colors.textFaint, fontFamily: fonts.regular, fontSize: 13, textAlign: 'center' },
 });

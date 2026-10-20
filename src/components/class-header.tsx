@@ -7,7 +7,7 @@ import { XpBar } from '@/components/xp-bar';
 import type { ClassInfo } from '@/game';
 import { haptics } from '@/haptics';
 import { useCollection } from '@/store/hooks';
-import { colors, fonts, spacing } from '@/theme';
+import { colors, fonts, fs, ls, spacing } from '@/theme';
 
 /**
  * Section header for a class: the party member on that Path, their name and
@@ -63,9 +63,9 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
   names: { flex: 1, gap: 2 },
   nameRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
-  name: { flexShrink: 1, color: colors.text, fontSize: 20, fontFamily: fonts.bold },
-  level: { color: colors.textMuted, fontSize: 16, fontFamily: fonts.bold, fontVariant: ['tabular-nums'] },
-  title: { fontSize: 15, fontFamily: fonts.bold, letterSpacing: 1.2 },
+  name: { flexShrink: 1, color: colors.text, fontSize: fs(20), fontFamily: fonts.bold },
+  level: { color: colors.textMuted, fontSize: fs(16), fontFamily: fonts.bold, fontVariant: ['tabular-nums'] },
+  title: { fontSize: fs(15), fontFamily: fonts.bold, letterSpacing: ls(1.2) },
   xpRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 2 },
   bar: { flex: 1 },
   compact: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm, marginTop: spacing.sm },

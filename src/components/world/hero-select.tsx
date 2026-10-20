@@ -11,7 +11,7 @@ import { Portrait } from '@/components/world/portrait';
 import { CLASSES } from '@/game';
 import { haptics } from '@/haptics';
 import { COMPANIONS, STARTERS, type CharacterId } from '@/story/companions';
-import { colors, fonts, spacing, windowStyle } from '@/theme';
+import { colors, fonts, spacing, windowStyle } from '@/theme/pixel';
 
 const KEEPER_LINE =
   "Oh good, you're finally awake. I was beginning to forget what you look like.";
@@ -71,10 +71,10 @@ export function HeroSelect({ onChoose }: { onChoose: (id: CharacterId) => void }
             </Text>
             <View style={styles.buttons}>
               <View style={{ flex: 1 }}>
-                <Button title="No" variant="ghost" onPress={() => setPicked(null)} />
+                <Button title="No" variant="ghost" look="pixel" onPress={() => setPicked(null)} />
               </View>
               <View style={{ flex: 1 }}>
-                <Button title="Yes" color={CLASSES[chosen.dimension].color} onPress={() => onChoose(chosen.id)} />
+                <Button title="Yes" look="pixel" color={CLASSES[chosen.dimension].color} onPress={() => onChoose(chosen.id)} />
               </View>
             </View>
           </View>

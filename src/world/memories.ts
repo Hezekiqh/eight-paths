@@ -181,7 +181,7 @@ export const MEMORIES: Memory[] = [
     map: 'royal-forest',
     x: 3,
     y: 12,
-    needs: { kind: 'overall', level: 0 },
+    needs: { kind: 'open' },
     whose: 'brannoc',
     waiting: [
       'The husk of an old cocoon, split down the middle and gone grey, half sunk into the earth.',
