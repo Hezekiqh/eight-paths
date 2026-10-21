@@ -105,15 +105,26 @@ export async function loadProducts(): Promise<Partial<Record<ProductKind, Offer>
   }
 }
 
-export type BuyResult = 'bought' | 'canceled' | 'failed';
+/**
+ * How a purchase ended. `unlocked: false`: the App Store took it but RevenueCat didn't grant the
+ * entitlement (products not attached to it, or receipts it can't verify). `failed` carries the store's
+ * error code and message, so a tester can see why.
+ */
+export type BuyResult =
+  | { kind: 'bought' }
+  | { kind: 'canceled' }
+  | { kind: 'notUnlocked' }
+  | { kind: 'failed'; code: string; message: string };
 
 export async function buy(product: PurchasesStoreProduct): Promise<BuyResult> {
   try {
     const { customerInfo } = await Purchases.purchaseStoreProduct(product);
     record(customerInfo);
-    return hasPremium(customerInfo) ? 'bought' : 'failed';
+    return hasPremium(customerInfo) ? { kind: 'bought' } : { kind: 'notUnlocked' };
   } catch (e) {
-    return (e as { code?: string }).code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR ? 'canceled' : 'failed';
+    const err = e as { code?: string; message?: string; userCancelled?: boolean };
+    if (err.userCancelled || err.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) return { kind: 'canceled' };
+    return { kind: 'failed', code: String(err.code ?? 'unknown'), message: err.message ?? '' };
   }
 }
 

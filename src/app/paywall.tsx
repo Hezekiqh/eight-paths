@@ -65,15 +65,28 @@ export default function Paywall() {
       haptics.celebrate();
       return close();
     }
-    if (!offer) return;
+    if (!offer) {
+      return showDialog(
+        'Not available yet',
+        "The App Store didn't send Premium's prices. Check your connection and try again. You haven't been charged.",
+      );
+    }
     setBusy(true);
     const result = await buy(offer.product);
     setBusy(false);
-    if (result === 'bought') {
+    if (result.kind === 'bought') {
       haptics.celebrate();
       close();
-    } else if (result === 'failed') {
-      showDialog('Purchase failed', "The App Store couldn't complete it. You haven't been charged.");
+    } else if (result.kind === 'notUnlocked') {
+      showDialog(
+        'Premium didn’t unlock',
+        'The App Store completed the purchase, but Premium didn’t switch on. Tap Restore purchases to try again.',
+      );
+    } else if (result.kind === 'failed') {
+      showDialog(
+        'Purchase failed',
+        `The App Store couldn't complete it. You haven't been charged.\n\n${result.message} (code ${result.code})`,
+      );
     }
   };
 

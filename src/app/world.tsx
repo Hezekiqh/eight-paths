@@ -1,4 +1,5 @@
 import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -410,6 +411,8 @@ export default function WorldScreen() {
   if (!hydrated) return <View style={styles.root} />;
   return (
     <View style={styles.root}>
+      {/* The World is always night: white status bar text, whatever the habit side's theme. */}
+      <StatusBar style="light" />
       {/* Chosen, but still asleep until the first habit: the menu says so. */}
       {!playing || (origin && !awake) ? (
         <WorldHub onPlay={() => setPlaying(true)} onClose={leaveWorld} />

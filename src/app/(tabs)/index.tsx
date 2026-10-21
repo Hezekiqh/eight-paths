@@ -24,7 +24,6 @@ import { useClassInfo, usePlayer, useToday, useTodayQuests, useTutorialQuest } f
 import { caps, colors, fonts, fs, ls, radius, spacing, windowStyle } from '@/theme';
 import type { CharacterId } from '@/story/companions';
 import { useTour, useTourScroller, useTourTarget } from '@/tutorial/tour';
-import { useStanding } from '@/social/use-standing';
 import { DAILY_RESTORE_CAP, HP_PER_HABIT, MAX_HP } from '@/game/regulator';
 import { useHp, useRegulatorActive } from '@/regulator/hooks';
 
@@ -62,7 +61,6 @@ export default function HomeScreen() {
   const radarRef = useTourTarget('radar', scroller);
   const questRef = useTourTarget('first-quest', scroller);
   const worldRef = useTourTarget('step-outside', scroller);
-  const standing = useStanding();
   const focused = useIsFocused();
   const introDone = useSession((s) => s.introDone);
   const tourDue = useTour((s) => s.ready && !s.done && !s.running);
@@ -149,16 +147,7 @@ export default function HomeScreen() {
       <Screen
         title="Home"
         scrollRef={scroller.ref}
-        onScroll={scroller.onScroll}
-        action={
-          standing ? (
-            <Text
-              style={[styles.rank, { color: classInfo.color }]}
-              accessibilityLabel={`Collection Ranking ${standing.rank ? standing.rank : 'over 100'}`}>
-              CR {standing.rank ? `#${standing.rank}` : '100+'}
-            </Text>
-          ) : undefined
-        }>
+        onScroll={scroller.onScroll}>
         {tutorial ? (
           <View style={styles.tutorial}>
             <View ref={questRef} collapsable={false}>
@@ -282,7 +271,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   addText: { fontFamily: fonts.semibold, fontSize: fs(20), letterSpacing: ls(1) },
-  rank: { fontSize: fs(18), fontFamily: fonts.bold, fontVariant: ['tabular-nums'] },
   manage: { ...windowStyle },
   tutorial: { gap: spacing.md },
   hint: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
