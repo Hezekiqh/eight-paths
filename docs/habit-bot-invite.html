@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Join me on Habit Bot</title>
+  <meta name="apple-itunes-app" content="app-id=6823426304">
+  <meta property="og:title" content="Join me on Habit Bot">
+  <meta property="og:description" content="Set goals, build habits, and climb the leaderboard with friends.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .invite { text-align: center; padding-top: 48px; }
+    .invite h1 { margin-bottom: 8px; }
+    .invite .who { font-size: 1.15em; margin: 0 0 28px; opacity: 0.8; }
+    .btn { display: block; max-width: 320px; margin: 12px auto; padding: 16px 20px; border-radius: 16px; font-weight: 600; text-decoration: none; font-size: 17px; }
+    .btn.primary { background: #ffffff; color: #000000; }
+    .btn.secondary { border: 1px solid rgba(127, 127, 127, 0.5); color: inherit; }
+    .small { font-size: 14px; opacity: 0.7; margin-top: 24px; }
+  </style>
+</head>
+<body>
+<main class="invite">
+  <h1>Join me on Habit Bot</h1>
+  <p class="who" id="who">A friend invited you to climb together.</p>
+  <a class="btn primary" id="open" href="pocketbrain://social">Open in Habit Bot</a>
+  <a class="btn secondary" href="https://apps.apple.com/app/id6823426304">Get Habit Bot on the App Store</a>
+  <p class="small" id="after">Don’t have it yet? Get it, sign in on the Social tab, then come back and tap Open.</p>
+</main>
+<script>
+  // ?u=username: who's inviting. Only plain usernames are used (a–z, 0–9, _ and .).
+  var u = (new URLSearchParams(location.search).get('u') || '').replace(/^@/, '').toLowerCase();
+  if (/^[a-z0-9_.]{3,20}$/.test(u)) {
+    document.getElementById('who').textContent = '@' + u + ' invited you to climb together.';
+    document.getElementById('open').href = 'pocketbrain://social/add?u=' + encodeURIComponent(u);
+    document.getElementById('after').textContent = 'Don’t have it yet? Get it, then come back and tap Open to add @' + u + '.';
+  }
+</script>
+</body>
+</html>
