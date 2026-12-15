@@ -9,13 +9,23 @@
 <body>
 <main>
   <nav><a href="pocket-brain-support.html">Habit Bot support</a><a href="pocket-brain-privacy.html">Privacy</a><a href="pocket-brain-terms.html">Terms</a></nav>
-  <h1>Habit Bot: Routines privacy policy</h1>
-  <p><em>Last updated: December 6, 2026</em></p>
+  <h1>Habit Bot privacy policy</h1>
+  <p><em>Last updated: December 14, 2026</em></p>
 
-  <p>Habit Bot: Routines (formerly Habit Bot and Pocket Brain) is one place for your goals, routines, to-dos and a journal. What you put in it is personal, so it keeps it on your iPhone. The only times your content leaves the phone are when you turn on Claude summaries or chat with Habit Bot, described below.</p>
+  <p>Habit Bot (formerly Sisyphus and Pocket Brain) is one place for your goals, habits, to-dos, rewards and a journal. What you put in it is personal, so it keeps it on your iPhone. The only times anything leaves the phone are when you turn on Claude summaries or Habit Bot chat, or make an account for friends and leaderboards, all described below.</p>
 
   <h2>What we collect</h2>
-  <p>Habit Bot has no account, no sign-in, no ads and no tracking, and contains no analytics or advertising code. We do not sell your data or share it for advertising.</p>
+  <p>Habit Bot works without an account. An account is optional and only used for friends and leaderboards (below). Habit Bot has no ads and no tracking, and contains no analytics or advertising code. We do not sell your data or share it for advertising.</p>
+
+  <h2>Accounts, friends and leaderboards (optional)</h2>
+  <p>If you want to compare progress with friends, you can make an account on the Social tab, with Sign in with Apple or with a username and password. Nothing below happens unless you do.</p>
+  <ul>
+    <li><strong>Sign in with Apple:</strong> Apple gives us a stable identifier for your Apple ID. We don't ask for your name or email.</li>
+    <li><strong>Username and password:</strong> no email is asked for. Your password is stored hashed by our database provider; we can't see it. There's no way to reset it, so keep it somewhere safe.</li>
+  </ul>
+  <p>For an account, the Habit Bot server (hosted by Supabase, our database provider) keeps: your username, the color you pick, your overall level, XP and current streak, the number of completions you make each day per element of wellness and per shared goal, your friends and friend requests, people you've blocked or reported, goals you share (their names, colors and elements) and nudges. Your friends see your username, color, level, streak and points, and the members of a shared goal see that goal's name and everyone's points on it. Other people can find you by your username.</p>
+  <p>Never sent for accounts: your journal, recordings, photos, the names of your habits and to-dos, your notes, or your goals you haven't shared.</p>
+  <p><strong>Deleting your account:</strong> Settings → Account → Delete account removes your account and everything listed above from the server right away. If you used Sign in with Apple, it also disconnects Habit Bot from your Apple ID. Your goals, habits and journal on your iPhone stay.</p>
 
   <h2>Claude summaries (a third-party AI service)</h2>
   <p>Habit Bot can use <strong>Claude</strong>, an AI service made by <strong>Anthropic, PBC</strong> (a third party), to write a summary of a journal entry and suggest to-dos you mention in it. This is <strong>off until you allow it</strong>. Before anything is sent, the app explains what is sent and to whom, and asks your permission. You can turn it off any time in Settings → Claude: summaries and to-dos.</p>
@@ -26,7 +36,7 @@
     <li>the entry's place name, if it has one (for example, a neighborhood or a shop; never your coordinates),</li>
     <li>a random ID for this install of the app, which isn't linked to your name, Apple ID, email or anything else.</li>
   </ul>
-  <p>It is sent through the Habit Bot server to Anthropic's API. Anthropic uses it only to write the entry's summary, a title and suggested to-dos, which come back to the app and are stored on your iPhone. <strong>Never sent for summaries:</strong> your voice recordings, photos, goals, routines, to-dos, stats or settings.</p>
+  <p>It is sent through the Habit Bot server to Anthropic's API. Anthropic uses it only to write the entry's summary, a title and suggested to-dos, which come back to the app and are stored on your iPhone. <strong>Never sent for summaries:</strong> your voice recordings, photos, goals, habits, to-dos, stats or settings.</p>
   <p>The Habit Bot server does not store your entries. It only keeps a count of how many entries each random ID has had summarized this month, to keep the free allowance fair. Anthropic processes these requests under its commercial API terms, which do not allow it to train its models on them, and under its <a href="https://www.anthropic.com/legal/privacy">privacy policy</a>; those terms protect this data at least as much as this policy does.</p>
   <p>Without Claude, everything in the app still works; entries get a shorter summary made on your iPhone instead.</p>
 
@@ -35,7 +45,8 @@
   <p>With each question, the app sends:</p>
   <ul>
     <li>your question and the conversation so far,</li>
-    <li>a summary of your goals, routines and to-dos: their names, levels, streaks and what you did lately, and your open to-dos,</li>
+    <li>a summary of your goals, habits and to-dos: their names, levels, streaks and what you did lately, and your open to-dos,</li>
+    <li>the numbers behind Habit Bot's charts: how often each habit was done by day and over 30 days, XP per element of wellness, and your journal's mood scores and most common topics (as numbers and topic names, not your words),</li>
     <li>your recent journal entries: their dates, titles, moods and summaries (or the first lines of an entry without a summary),</li>
     <li>older journal entries, only if Habit Bot needs to look them up to answer you (it searches your journal on your phone and only the matching entries are sent),</li>
     <li>the same random install ID described above.</li>
@@ -43,14 +54,17 @@
   <p>It is sent through the Habit Bot server to Anthropic's API, used only to write the answer, and not stored on the server, which only counts how many questions each random ID asked this month. Anthropic handles it under the same terms and privacy policy described above. <strong>Never sent:</strong> your voice recordings, photos, or your name, email or Apple ID. Chats aren't saved on the server or in the app.</p>
   <p>Habit Bot is AI: its answers can be wrong or incomplete, and they aren't medical, mental health, legal or financial advice. See the <a href="pocket-brain-terms.html">Terms of Use</a>.</p>
 
+  <h2>Stats notes (a third-party AI service)</h2>
+  <p>If you've allowed Habit Bot chat, once a day the app sends the numbers on your Stats screens to Claude to write a short note for each screen: the names of your habits and goals with their completion rates and streaks, XP per element of wellness, badge progress and your records, plus the same random install ID. No journal text is sent. It goes through the Habit Bot server to Anthropic's API under the terms above and isn't stored on the server. Without Habit Bot chat, the notes are written on your iPhone.</p>
+
   <h2>Purchases</h2>
   <p>Habit Bot Pro is bought through Apple's App Store. Apple handles payment; we never see your payment details. The app uses RevenueCat to check whether this install has Pro. RevenueCat receives an anonymous app user ID and your App Store purchase receipts, under <a href="https://www.revenuecat.com/privacy/">RevenueCat's privacy policy</a>.</p>
 
   <h2>What stays on your phone</h2>
-  <p>Your goals, routines, to-dos, journal entries, voice recordings, photos, places and settings are stored only in the app on your device. Recordings and photos are never sent anywhere.</p>
+  <p>Your goals, habits, to-dos, rewards, journal entries, voice recordings, photos, places and settings are stored only in the app on your device. The Next Habit widget on your Lock Screen and Home Screen reads your next habit from the app on your device; nothing is sent for it. Recordings and photos are never sent anywhere.</p>
   <ul>
     <li><strong>Export:</strong> Settings → Export backup creates a file that you choose where to send. Nothing is exported unless you do it.</li>
-    <li><strong>Delete:</strong> you can delete any entry, goal, routine or to-do in the app. Deleting the app erases everything.</li>
+    <li><strong>Delete:</strong> you can delete any entry, goal, habit or to-do in the app. Deleting the app erases everything.</li>
     <li><strong>Backups:</strong> if you use iCloud or computer backups for your iPhone, Apple may include the app's data in those backups, under Apple's own privacy terms.</li>
   </ul>
 
