@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Deeds",
+    "slug": "deeds",
+    "version": "1.0.0",
+    "scheme": "deeds",
+    "platforms": ["ios"],
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#1F1850",
+    "ios": {
+      "bundleIdentifier": "com.hezekiahhopkins.deeds",
+      "supportsTablet": false,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "plugins": [
+      ["expo-splash-screen", { "backgroundColor": "#1F1850", "image": "./assets/splash.png", "imageWidth": 200 }],
+      "expo-sqlite",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Deeds listens while you talk through your goal.",
+          "speechRecognitionPermission": "Deeds turns what you say into text."
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "DeedsWidget",
+              "displayName": "Next deed",
+              "description": "Your hero and what to do next.",
+              "ios": {
+                "supportedFamilies": ["accessoryRectangular", "systemSmall", "systemMedium"],
+                "initialLayout": "./src/lock-screen/deeds-widget.tsx"
+              }
+            }
+          ]
+        }
+      ]
+    ]
+  }
+}
