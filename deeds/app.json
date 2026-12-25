@@ -40,6 +40,12 @@
           ]
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "be9c09d2-b238-49b8-ad44-6500c38686dc"
+      }
+    },
+    "owner": "goofsan"
   }
 }
