@@ -8,7 +8,7 @@ const live=()=>{if(!G.heroes.includes(S))return null;const x=nxt(),l=lookOf(S);
 return{hero:cast(S).n,goal:S.goal,rank:rank(),art:artKey(JSON.stringify([l,bladeOf(S)])),
 kind:!x?'Goal reached':shut()?'Gate locked':x.fix?'Recovery ToDo':x.flag?'Gate ToDo':'Next ToDo',
 todo:!x?S.goal:shut()?`${NEED-deeds(x.w)} more ${NEED-deeds(x.w)===1?'deed':'deeds'} to open the gate`:x.fix||x.t,
-count:x?Math.min(NEED,deeds(x.w)):NEED,need:NEED,world:x?W[S.lands[x.w]].n:'',done:!x}};
+count:x?Math.min(NEED,deeds(x.w)):NEED,need:NEED,world:W[S.world].n,done:!x}};
 const artKey=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
 /* whole-number scaling keeps the pixels sharp */
 const png=(w,h,z,bg,f)=>{const a=document.createElement('canvas');a.width=w;a.height=h;f(a);const b=document.createElement('canvas');b.width=w*z;b.height=h*z;const c=b.getContext('2d');if(bg){c.fillStyle=bg;c.fillRect(0,0,b.width,b.height)}c.imageSmoothingEnabled=false;c.drawImage(a,0,0,b.width,b.height);return b.toDataURL('image/png').split(',')[1]};

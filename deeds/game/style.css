@@ -84,3 +84,4 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #sheet,#sheet.full,#sheet.chat{padding-top:max(14px,calc(env(safe-area-inset-top) + 4px));padding-bottom:max(14px,env(safe-area-inset-bottom))}
 #sheet>div{margin-bottom:0}
 .typing #phone nav{display:none}.typing #sheet{padding-bottom:10px!important}
+#phone .world.no canvas{filter:grayscale(1) brightness(.45)}#phone .world.no{opacity:.8}

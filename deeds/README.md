@@ -1,6 +1,6 @@
 # Deeds
 
-An iPhone app where your goal is a path through pixel-art worlds. ToDos move your hero forward, slips push them back.
+An iPhone app where each goal is a path through a pixel-art world, with gates along the way. Every hero starts in World 1, and each goal they reach takes them to the next world. ToDos move your hero forward, slips push them back.
 
 - `game/`: the game itself (HTML canvas and JavaScript). After changing it, run `npm run game`.
 - `src/App.tsx`: the native shell. Saves progress on the phone, plays haptics and opens the game.
