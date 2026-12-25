@@ -6,12 +6,20 @@
   "build": {
     "preview": {
       "environment": "preview",
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://googjbsqsfidnmyvwgbh.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_uTBJqdn30w-tBeZ_c_x5mg_I0c0ai6C"
+      }
     },
     "production": {
       "environment": "production",
       "distribution": "store",
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://googjbsqsfidnmyvwgbh.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_uTBJqdn30w-tBeZ_c_x5mg_I0c0ai6C"
+      }
     }
   },
   "submit": {

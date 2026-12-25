@@ -25,42 +25,28 @@ Open the link it gives you on the iPhone to install. iPhones need Developer Mode
 
 For TestFlight: `npx eas-cli@latest build --platform ios --profile production --auto-submit`
 
-## Turn on the AI guide
+## The AI guide
 
-The game works without this; Talk then only saves notes and offers basic ToDos. The Claude key stays on the server and never goes in the app.
+The guide's server is the `guide` function in the Supabase project named Deeds (`googjbsqsfidnmyvwgbh`). `eas.json` tells the app where it is; both values there are safe to ship. The Claude key stays on the server and never goes in the app. Without the server, the game still works, and Talk only saves notes and offers basic ToDos.
 
-1. Create a new project for Deeds at [supabase.com](https://supabase.com/dashboard). Under Authentication, turn on anonymous sign-ins, so each phone gets an id without an email.
-2. Create an API key in the [Claude Console](https://platform.claude.com) and set a monthly spend limit there.
-3. In this folder, make a file named `supabase/.env.local`. Git ignores it.
+It needs these set in the Supabase dashboard:
 
-   ```
-   ANTHROPIC_API_KEY=your key
-   GUIDE_MODEL=the ID of the Claude model to use
-   GUIDE_DAILY_LIMIT=40
-   GUIDE_TOTAL_LIMIT=300
-   ```
+- [Anonymous sign-ins](https://supabase.com/dashboard/project/googjbsqsfidnmyvwgbh/auth/providers) on, so each phone gets an id without an email.
+- [Edge Function secrets](https://supabase.com/dashboard/project/googjbsqsfidnmyvwgbh/functions/secrets):
+  - `ANTHROPIC_API_KEY`: a key from the [Claude Console](https://platform.claude.com). Set a monthly spend limit there.
+  - `GUIDE_MODEL`: the ID of the Claude model to use.
+  - `GUIDE_DAILY_LIMIT` (optional, 40) and `GUIDE_TOTAL_LIMIT` (optional, 300): messages per day for one phone, and for everyone together.
 
-   The limits are messages per day: for one phone, and for everyone together.
-4. Set up the server:
+Changing a secret doesn't need a new build. If answers fail, look at the function's logs; they never include what people wrote.
 
-   ```bash
-   npx supabase@latest login
-   npx supabase@latest link --project-ref your-project-ref
-   npx supabase@latest db push
-   npx supabase@latest secrets set --env-file supabase/.env.local
-   npx supabase@latest functions deploy guide --use-api
-   ```
+After changing code in `supabase/`:
 
-5. Tell the app where the server is. Both values are on the Supabase project's API settings page and are safe to ship. Use the publishable key, never the secret one.
-
-   ```bash
-   npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_URL --value https://your-project-ref.supabase.co --environment preview --environment production --visibility plaintext
-   npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value your-publishable-key --environment preview --environment production --visibility plaintext
-   ```
-
-6. Build the app again.
-
-To change the model or limits later, edit the file and repeat `secrets set`. No new build is needed. If answers fail, look at the `guide` function's logs in Supabase; they never include what people wrote.
+```bash
+npx supabase@latest login
+npx supabase@latest link --project-ref googjbsqsfidnmyvwgbh
+npx supabase@latest db push
+npx supabase@latest functions deploy guide --use-api
+```
 
 Before the App Store: the app asks permission before sending anything to Claude. The App Store privacy answers and privacy policy need to mention it too.
 
