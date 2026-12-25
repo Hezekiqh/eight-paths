@@ -1,6 +1,6 @@
 /* ---- the app around the game: saving, the lock screen, voice, haptics ----
-   to the app:   {type:'save',save} {type:'live',live} {type:'art',key,hero,face} {type:'tap',kind} {type:'mic',on}
-   from the app: window.fromApp({type:'open'|'partial'|'final'|'idle'|'novoice'}) */
+   to the app:   {type:'save',save} {type:'live',live} {type:'art',key,hero,face} {type:'tap',kind} {type:'mic',on} {type:'ask',id,body} {type:'unask',id}
+   from the app: window.fromApp({type:'open'|'partial'|'final'|'idle'|'novoice'|'answer'}) */
 const tell=m=>window.ReactNativeWebView?.postMessage(JSON.stringify(m));
 const welcome=()=>{sheet(`<h2 style="margin:0">Deeds</h2><div class="scene" style="width:192px">${hero()}</div><p>Pick a goal. Do good deeds to reach it.</p><button class="pri" data-do="hello">Start</button>`,true);show()};
 /* what the lock screen shows: the selected hero and the next thing to do */
@@ -25,10 +25,15 @@ const voice={start(){tell({type:'mic',on:true})},stop(){tell({type:'mic',on:fals
 window.fromApp=m=>{
 if(m.type==='partial'&&rec){if(field())keep(base+m.text)}
 else if(m.type==='final'){if(field()){base=(base+m.text).trim()+' ';keep(base)}}
+else if(m.type==='answer')asks.get(m.id)?.(m);
 else if(m.type==='idle'){if(rec){rec=false;micUI()}}
 else if(m.type==='novoice'){rec=false;dict=null;micUI()}
 else if(m.type==='open'&&$('#sheet').hidden&&G.heroes.length){tab='Path';$('#view').innerHTML='';draw(true)}};
 dict=voice;
+/* the AI guide: the app sends the question on and brings back {answer} or {code} */
+const asks=new Map();let askId=0;
+if(window.DEEDS_GUIDE)ask=(kind,data,signal)=>new Promise((ok,no)=>{const id=++askId,stop=()=>{asks.delete(id);tell({type:'unask',id});no(new DOMException('Stopped','AbortError'))};
+asks.set(id,m=>{asks.delete(id);signal?.removeEventListener('abort',stop);m.answer?ok(m.answer):no(Object.assign(new Error('guide'),{code:m.code}))});signal?.addEventListener('abort',stop,{once:true});tell({type:'ask',id,body:{kind,...data}})});
 /* keep the screen above the keyboard */
 const fit=()=>{const v=window.visualViewport;if(!v)return;const k=window.innerHeight-v.height>120;document.documentElement.classList.toggle('typing',k);document.documentElement.style.setProperty('--vh',v.height+'px');window.scrollTo(0,0)};
 window.visualViewport?.addEventListener('resize',()=>{fit();if(document.activeElement?.matches('input,textarea'))document.activeElement.scrollIntoView({block:'nearest'})});

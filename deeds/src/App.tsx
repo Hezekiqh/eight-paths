@@ -8,6 +8,7 @@ import { AppState, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import { GAME_HTML } from './game.generated';
+import { askGuide, guideReady, type Ask } from './guide';
 import { refreshLive, saveArt, showLive } from './lock-screen';
 import type { Live } from './lock-screen/types';
 import { useVoice } from './use-voice';
@@ -21,7 +22,9 @@ type FromGame =
   | { type: 'live'; live: Live | null }
   | { type: 'art'; key: string; hero: string; face: string }
   | { type: 'tap'; kind: 'tap' | 'done' | 'slip' }
-  | { type: 'mic'; on: boolean };
+  | { type: 'mic'; on: boolean }
+  | { type: 'ask'; id: number; body: Ask }
+  | { type: 'unask'; id: number };
 
 const buzz = {
   tap: () => Haptics.selectionAsync(),
@@ -29,11 +32,13 @@ const buzz = {
   slip: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning),
 };
 
-/** Hands the saved game to the page before it runs. */
-const withSave = () => `window.DEEDS_SAVE=${JSON.stringify(Storage.getItemSync(SAVE))};true;`;
+/** Hands the saved game to the page before it runs, and says whether the AI guide is set up. */
+const withSave = () =>
+  `window.DEEDS_GUIDE=${guideReady};window.DEEDS_SAVE=${JSON.stringify(Storage.getItemSync(SAVE))};true;`;
 
 export default function App() {
   const web = useRef<WebView<object>>(null);
+  const asking = useRef(new Map<number, AbortController>());
   // iOS can close the page to free memory; a new key opens it again from the last save
   const [page, setPage] = useState(() => ({ key: 0, before: withSave() }));
 
@@ -55,6 +60,13 @@ export default function App() {
     };
   }, []);
 
+  const ask = async (id: number, body: Ask) => {
+    const stop = new AbortController();
+    asking.current.set(id, stop);
+    const result = await askGuide(body, stop.signal);
+    if (asking.current.delete(id)) send({ type: 'answer', id, ...result });
+  };
+
   const onMessage = (e: WebViewMessageEvent) => {
     const m = JSON.parse(e.nativeEvent.data) as FromGame;
     if (m.type === 'save') Storage.setItemSync(SAVE, m.save);
@@ -62,6 +74,11 @@ export default function App() {
     else if (m.type === 'live') showLive(m.live);
     else if (m.type === 'tap') buzz[m.kind]().catch(() => {});
     else if (m.type === 'mic') listen(m.on);
+    else if (m.type === 'ask') ask(m.id, m.body);
+    else if (m.type === 'unask') {
+      asking.current.get(m.id)?.abort();
+      asking.current.delete(m.id);
+    }
   };
 
   return (

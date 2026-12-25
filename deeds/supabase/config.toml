@@ -1,0 +1,8 @@
+project_id = "deeds"
+
+[auth]
+# the app signs each phone in without an email, so the guide can count messages per phone
+enable_anonymous_sign_ins = true
+
+[functions.guide]
+verify_jwt = true
