@@ -72,7 +72,7 @@ export async function handle(req: Request, { client, model, userOf, take }: Deps
   } catch (e) {
     const status = (e as { status?: number }).status;
     // never log the person's words, only what went wrong
-    console.error('Claude error:', status ?? (e as Error).name, status ? (e as Error).message : '');
+    console.error('Claude error:', status ?? (e as Error).name, (e as Error).message);
     if (status === 429 || status === 529) return fail('busy', 429);
     if (status === 401 || status === 403 || status === 404) return fail('not_set_up', 503);
     return fail('no_answer', 502);

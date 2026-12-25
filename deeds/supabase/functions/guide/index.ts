@@ -4,6 +4,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { handle } from './handler.ts';
+import { keyProblem, tidyKey } from './key.ts';
 
 const env = (k: string) => Deno.env.get(k);
 const number = (k: string, fallback: number) => {
@@ -15,8 +16,10 @@ const serverKey = JSON.parse(env('SUPABASE_SECRET_KEYS') ?? '{}').default ?? env
 const admin = createClient(env('SUPABASE_URL') ?? '', serverKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-const key = env('ANTHROPIC_API_KEY');
-const client = key ? new Anthropic({ apiKey: key }) : null;
+const key = tidyKey(env('ANTHROPIC_API_KEY') ?? '');
+const problem = keyProblem(key);
+if (problem) console.error('ANTHROPIC_API_KEY is not usable:', problem);
+const client = problem ? null : new Anthropic({ apiKey: key });
 
 Deno.serve((req) =>
   handle(req, {
