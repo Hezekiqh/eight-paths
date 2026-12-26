@@ -12,7 +12,10 @@
     "ios": {
       "bundleIdentifier": "com.hezekiahhopkins.deeds",
       "supportsTablet": false,
-      "config": { "usesNonExemptEncryption": false }
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Deeds only uses a photo if you choose one to add."
+      }
     },
     "plugins": [
       ["expo-splash-screen", { "backgroundColor": "#1F1850", "image": "./assets/splash.png", "imageWidth": 200 }],
